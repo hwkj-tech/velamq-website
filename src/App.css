@@ -214,6 +214,8 @@
 
 .nav-docs-menu {
   position: relative;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .nav-docs-menu > a {
@@ -262,6 +264,7 @@
 
 .nav-docs-menu__panel button {
   width: 100%;
+  white-space: normal;
   display: grid;
   gap: 5px;
   padding: 12px;
@@ -3939,8 +3942,25 @@
 
 @media (max-width: 1080px) {
   .header-inner {
+    position: relative;
     flex-wrap: wrap;
     padding: 10px 0;
+  }
+
+  /* Anchor to the header outside the horizontally scrolling link strip. */
+  .nav-docs-menu {
+    position: static;
+  }
+
+  .nav-docs-menu__panel {
+    top: 100%;
+    width: min(320px, 100%);
+    max-height: 68vh;
+    overflow-y: auto;
+  }
+
+  .nav-docs-menu__panel::before {
+    display: none;
   }
 
   .nav-links {
@@ -7724,6 +7744,10 @@ textarea::placeholder {
   grid-area: article;
 }
 
+.bench-topic-picker {
+  display: none;
+}
+
 .docs-page--manual .docs-rail {
   grid-area: rail;
 }
@@ -8416,6 +8440,23 @@ h4.docs-doc-heading {
 
   .docs-page--manual .docs-sidebar {
     max-height: 430px;
+  }
+
+  .bench-topic-picker {
+    display: block;
+    width: 100%;
+    margin-bottom: 20px;
+    padding: 10px;
+    border: 1px solid rgba(116, 247, 210, 0.25);
+    border-radius: 8px;
+    background: #061b16;
+    color: #eafffb;
+    font: inherit;
+    font-size: 14px;
+  }
+
+  .docs-article:has(.bench-topic-picker) {
+    scroll-margin-top: 124px;
   }
 
   .docs-page--manual .docs-article h2 {

@@ -4,8 +4,12 @@ import path from 'node:path'
 // Deliberately limited to the Markdown used by this manual. Reject unsupported
 // tables/fences rather than silently dropping configuration examples.
 export function readDocument(websiteRoot, version, id) {
-  const source = path.join(websiteRoot, 'content/velamq', version, 'zh')
-  const raw = fs.readFileSync(path.join(source, `${id}.md`), 'utf8')
+  return readManualDocument(websiteRoot, `content/velamq/${version}/zh`, id)
+}
+
+export function readManualDocument(websiteRoot, directory, id) {
+  const sourcePath = `${directory}/${id}.md`
+  const raw = fs.readFileSync(path.join(websiteRoot, sourcePath), 'utf8')
   const lines = raw.split('\n')
   const title = lines.shift().replace(/^# /, '')
   const blocks = []
@@ -29,6 +33,12 @@ export function readDocument(websiteRoot, version, id) {
       const value = { id: `${id}-section-${headings.length + 1}`, level: heading[1].length, text: heading[2] }
       headings.push(value)
       blocks.push({ type: 'heading', ...value })
+      index++
+      continue
+    }
+    const image = /^!\[([^\]]+)\]\(([^)]+)\)$/.exec(line)
+    if (image) {
+      blocks.push({ type: 'image', alt: image[1], src: image[2] })
       index++
       continue
     }
@@ -63,7 +73,7 @@ export function readDocument(websiteRoot, version, id) {
   }
   const introduction = blocks.find(block => block.type === 'paragraph')
   return { id, title, summary: introduction?.text ?? '',
-    sourcePath: `content/velamq/${version}/zh/${id}.md`, headings,
+    sourcePath, headings,
     // The website already renders summary under the title.
     blocks: blocks.filter(block => block !== introduction) }
 }

@@ -61,6 +61,7 @@ import {
   type VelaMQDocsCatalog,
 } from './velamqDocs'
 import { getVelaMQDocs, resolveVelaMQVersion } from './velamqDocVersions'
+import { benchDocs } from './velamqBenchDocs.generated'
 import { createVelaEdgeDocsCatalog } from './velaedgeDocs'
 
 const capabilityIcons = [Server, Workflow, Database, Activity, ShieldCheck, Cable]
@@ -107,198 +108,6 @@ type DocsNavGroup = {
   title: string
 }
 
-const createDoc = (
-  id: string,
-  title: string,
-  summary: string,
-  sourcePath: string,
-  sections: Array<{ code?: string; id: string; text: string; title: string }>,
-): VelaMQDocDocument => ({
-  id,
-  title,
-  summary,
-  sourcePath,
-  headings: sections.map((section) => ({ id: section.id, level: 2, text: section.title })),
-  blocks: [
-    { type: 'paragraph', text: summary },
-    ...sections.flatMap<VelaMQDocBlock>((section) => [
-      { type: 'heading', id: section.id, level: 2, text: section.title },
-      { type: 'paragraph', text: section.text },
-      ...(section.code ? [{ type: 'code' as const, language: 'bash', code: section.code }] : []),
-    ]),
-  ],
-})
-
-const createBenchDocsCatalog = (locale: Locale): VelaMQDocsCatalog => {
-  const isZh = locale === 'zh'
-  const documents = isZh
-    ? {
-        overview: createDoc(
-          'overview',
-          'VelaMQ Bench 概览',
-          'VelaMQ Bench 面向上线前容量评估、压测执行和报告交付，帮助团队把真实业务场景转成可复现的验证流程。',
-          'bench/overview.md',
-          [
-            {
-              id: 'positioning',
-              title: '产品定位',
-              text: '围绕连接数、吞吐、延迟、规则执行和外部写入目标建立压测模型，验证 VelaMQ 在上线场景中的稳定边界。',
-              code: 'velamq-bench scenario init --template industrial-edge',
-            },
-            {
-              id: 'workflow',
-              title: '交付流程',
-              text: '从场景建模、执行压测、采集指标到输出报告，Bench 用统一流程沉淀每次上线验证结论。',
-              code: 'scenario -> load test -> metrics -> launch report',
-            },
-          ],
-        ),
-        scenarios: createDoc(
-          'scenarios',
-          '场景建模',
-          '把业务容量目标拆成设备规模、消息模型、协议、规则链路和数据源写入策略。',
-          'bench/scenarios.md',
-          [
-            {
-              id: 'device-model',
-              title: '设备与消息模型',
-              text: '定义设备数量、连接节奏、消息频率、payload 大小、主题分布和 MQTT 版本，尽量贴近真实现场。',
-              code: ['devices = 50000', 'message_rate = "120k/min"', 'protocol = "mqtt5"'].join('\n'),
-            },
-            {
-              id: 'business-path',
-              title: '业务链路',
-              text: '把规则引擎、Webhook、Kafka、SQL 或时序库写入纳入同一次压测，验证端到端链路。',
-              code: 'rule -> action -> datasource -> dashboard',
-            },
-          ],
-        ),
-        reports: createDoc(
-          'reports',
-          '报告与上线建议',
-          '输出吞吐、延迟分位线、错误率、资源消耗和容量建议，让上线决策有可追溯依据。',
-          'bench/reports.md',
-          [
-            {
-              id: 'metrics',
-              title: '核心指标',
-              text: '关注连接建立速率、消息吞吐、规则处理延迟、数据源写入耗时、CPU/内存和异常重试。',
-              code: 'p95 latency < 20ms\nerror_rate < 0.1%\nconnections stable',
-            },
-            {
-              id: 'recommendation',
-              title: '上线建议',
-              text: '报告会结合目标容量、资源水位和瓶颈位置，给出集群规模、端点参数、规则拆分和数据源批量写入建议。',
-              code: 'velamq-bench report --format html --output launch-report.html',
-            },
-          ],
-        ),
-      }
-    : {
-        overview: createDoc(
-          'overview',
-          'VelaMQ Bench Overview',
-          'VelaMQ Bench turns launch capacity goals into repeatable scenarios, load tests and delivery reports.',
-          'bench/overview.md',
-          [
-            {
-              id: 'positioning',
-              title: 'Positioning',
-              text: 'Model connections, throughput, latency, rules and external writes to verify the operating boundary before launch.',
-              code: 'velamq-bench scenario init --template industrial-edge',
-            },
-            {
-              id: 'workflow',
-              title: 'Workflow',
-              text: 'Bench keeps scenario modeling, test execution, metrics collection and report delivery in one reproducible flow.',
-              code: 'scenario -> load test -> metrics -> launch report',
-            },
-          ],
-        ),
-        scenarios: createDoc(
-          'scenarios',
-          'Scenario Modeling',
-          'Break business capacity goals into device scale, message model, protocol, rule path and datasource writes.',
-          'bench/scenarios.md',
-          [
-            {
-              id: 'device-model',
-              title: 'Device and Message Model',
-              text: 'Define device count, connect ramp, message rate, payload size, topic distribution and MQTT version close to the real site.',
-              code: ['devices = 50000', 'message_rate = "120k/min"', 'protocol = "mqtt5"'].join('\n'),
-            },
-            {
-              id: 'business-path',
-              title: 'Business Path',
-              text: 'Include rules, webhooks, Kafka, SQL or time-series writes in the same test to verify the end-to-end path.',
-              code: 'rule -> action -> datasource -> dashboard',
-            },
-          ],
-        ),
-        reports: createDoc(
-          'reports',
-          'Reports and Launch Advice',
-          'Produce throughput, latency percentiles, error rate, resource usage and capacity recommendations.',
-          'bench/reports.md',
-          [
-            {
-              id: 'metrics',
-              title: 'Core Metrics',
-              text: 'Track connection ramp, message throughput, rule latency, datasource write time, CPU/memory and retry behavior.',
-              code: 'p95 latency < 20ms\nerror_rate < 0.1%\nconnections stable',
-            },
-            {
-              id: 'recommendation',
-              title: 'Launch Recommendation',
-              text: 'Reports translate capacity goals and bottlenecks into cluster size, endpoint tuning, rule splitting and datasource batching advice.',
-              code: 'velamq-bench report --format html --output launch-report.html',
-            },
-          ],
-        ),
-      }
-
-  return {
-    locale,
-    productName: 'VelaMQ Bench',
-    title: isZh ? 'VelaMQ Bench 文档中心' : 'VelaMQ Bench Documentation',
-    eyebrow: 'VelaMQ Bench Docs',
-    body: isZh
-      ? '围绕压测场景、容量评估、指标采集和上线报告维护文档，方便团队在上线前验证 VelaMQ 的真实承载能力。'
-      : 'Documentation for load scenarios, capacity assessment, metrics collection and launch reports before production rollout.',
-    searchPlaceholder: isZh ? '浏览 Bench 场景、压测、报告' : 'Search Bench scenarios, tests and reports',
-    sidebarLabel: isZh ? 'VelaMQ Bench 文档目录' : 'VelaMQ Bench documentation navigation',
-    tocLabel: isZh ? '本页内容' : 'On this page',
-    versionLabel: isZh ? '文档版本' : 'Docs version',
-    versionStatusLabel: isZh ? '版本状态' : 'Version status',
-    commandLabel: isZh ? '当前版本快速启动' : 'Quickstart for this version',
-    defaultDocumentId: 'overview',
-    versions: [
-      {
-        id: 'v1.0.0',
-        label: 'v1.0.0',
-        status: 'stable',
-        date: 'VelaMQ Bench v1.0.0',
-        note: isZh ? '当前官网维护版本，覆盖上线前压测与容量评估流程。' : 'Current website version for pre-launch load testing and capacity assessment.',
-        command: 'velamq-bench run --scenario industrial-edge',
-      },
-    ],
-    groups: [
-      {
-        title: isZh ? '产品总览' : 'Product',
-        entries: [{ type: 'doc', id: 'overview', label: documents.overview.title, depth: 0 }],
-      },
-      {
-        title: isZh ? '上线验证' : 'Launch Validation',
-        entries: [
-          { type: 'doc', id: 'scenarios', label: documents.scenarios.title, depth: 0 },
-          { type: 'doc', id: 'reports', label: documents.reports.title, depth: 0 },
-        ],
-      },
-    ],
-    documents,
-  }
-}
-
 const footerTargetByLabel: Record<string, FooterTarget> = {
   VelaMQ: { view: 'product', product: 'velamq' },
   'VelaMQ Bench': { view: 'product', product: 'velamq-bench' },
@@ -330,8 +139,10 @@ function parseDocsHash(hash: string) {
   const product = productIds.find(id => id === parts[0])
   if (product) parts.shift()
   const versionMatch = /^v?(\d+\.\d+\.\d+)$/.exec(parts[0] ?? '')
-  if (versionMatch) parts.shift()
-  return { product: product ?? 'velamq', version: versionMatch ? `v${versionMatch[1]}` : undefined, topic: parts.join('/') }
+  const preview = product === 'velamq-bench' && parts[0] === 'preview'
+  const version = preview ? 'preview' : versionMatch ? `v${versionMatch[1]}` : undefined
+  if (version) parts.shift()
+  return { product: product ?? 'velamq', version, topic: parts.join('/') }
 }
 
 function docsHash(product: ProductId, version: string, topic: string) {
@@ -483,7 +294,7 @@ const renderInlineText = (
               {label}
             </button>
           ) : (
-            <a href={href} key={key}>
+            <a href={href} key={key} download={href.startsWith('./velamq-bench/') || undefined}>
               {label}
             </a>
           ),
@@ -603,7 +414,7 @@ function App() {
   const docsCatalogs = useMemo<Record<ProductId, VelaMQDocsCatalog>>(
     () => ({
       velamq: getVelaMQDocs(locale),
-      'velamq-bench': createBenchDocsCatalog(locale),
+      'velamq-bench': benchDocs[locale],
       velaedge: createVelaEdgeDocsCatalog(locale),
     }),
     [locale],
@@ -809,6 +620,7 @@ function App() {
   const selectDocsProduct = (product: ProductId) => {
     const nextCatalog = docsCatalogs[product]
     navigate(docsHash(product, nextCatalog.versions[0].id, nextCatalog.defaultDocumentId))
+    document.getElementById('top')?.scrollIntoView?.({ block: 'start' })
     setExpandedDocsBranches([])
     setDocsSearchQuery('')
     setIsDocsMenuOpen(false)
@@ -1116,6 +928,19 @@ function App() {
                   {selectedProduct.tags.map((tag) => (
                     <span key={tag}>{tag}</span>
                   ))}
+                  {selectedProduct.id === 'velamq-bench' && (
+                    <a
+                      className="docs-inline-link"
+                      href={docsHash(selectedProduct.id, benchDocs[locale].versions[0].id, benchDocs[locale].defaultDocumentId)}
+                      onClick={(event) => {
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                        event.preventDefault()
+                        selectDocsProduct(selectedProduct.id)
+                      }}
+                    >
+                      {locale === 'zh' ? '查看压测手册' : 'Open Bench manual'}
+                    </a>
+                  )}
                 </div>
               </article>
             </div>
@@ -1308,6 +1133,22 @@ function App() {
                 {docsCatalog.title}
               </h2>
 
+              {activeDocsProduct === 'velamq-bench' && (
+                <select
+                  aria-label={docsCatalog.sidebarLabel}
+                  className="bench-topic-picker"
+                  onChange={(event) => selectDocsTopic(event.target.value)}
+                  value={selectedDocsDocument.id}
+                >
+                  {docsCatalog.groups.map(group => (
+                    <optgroup key={group.title} label={group.title}>
+                      {group.entries.map(entry => entry.type === 'doc' && (
+                        <option key={entry.id} value={entry.id}>{entry.label}</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              )}
               <div className="docs-topic-panel docs-document-panel">
                 <div className="docs-document-header">
                   <h3 id={`${selectedDocsDocument.id}-title`}>{selectedDocsDocument.title}</h3>

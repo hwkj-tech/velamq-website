@@ -30,6 +30,12 @@ npm run lint
 npm run build
 ```
 
+## VelaMQ Bench 文档
+
+[多协议预览版手册](https://www.velamq.com/#docs/velamq-bench/preview/overview) 使用 `content/velamq-bench/zh/` 和 `content/velamq-bench/en/` 的同名 Markdown 文件。按协议和任务安排目录，保留旧的 overview、scenarios 和 reports 链接。增删章节时请同步修改 `scripts/build-velamq-bench-docs.mjs` 的导航。更新截图时，请核对结果页内的实测数字。
+
+`public/velamq-bench/api.md` 是 Bench 项目 `docs/api.md` 的下载副本。更新接口时，请同步下载副本和中英文 API 指南。执行 `npm run docs:generate` 生成 `src/velamqBenchDocs.generated.ts`，再用上方的验证命令检查。
+
 ## GitHub Pages 自动部署
 
 当前 GitHub Pages 可以使用两种发布方式。

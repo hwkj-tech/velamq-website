@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run docs:generate && tsc -b && vite build",
-    "docs:generate": "node scripts/build-velamq-v002-docs.mjs && node scripts/build-velamq-v003-docs.mjs",
-    "docs:check": "node scripts/build-velamq-v002-docs.mjs --check && node scripts/build-velamq-v003-docs.mjs --check",
+    "docs:generate": "node scripts/build-velamq-v002-docs.mjs && node scripts/build-velamq-v003-docs.mjs && node scripts/build-velamq-bench-docs.mjs",
+    "docs:check": "node scripts/build-velamq-v002-docs.mjs --check && node scripts/build-velamq-v003-docs.mjs --check && node scripts/build-velamq-bench-docs.mjs --check",
     "build:docs": "npm run build && rsync -a --delete --exclude superpowers dist/ docs/",
     "lint": "eslint .",
     "preview": "vite preview",

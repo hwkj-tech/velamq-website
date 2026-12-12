@@ -16,6 +16,8 @@ export const phoneTo = `tel:${salesPhone}`
 export const viewFromHash = (hash: string): ViewId => {
   const cleanHash = hash.replace(/^#/, '')
 
+  if (cleanHash.startsWith('docs/')) return 'docs'
+
   if (viewIds.includes(cleanHash as ViewId)) {
     return cleanHash as ViewId
   }

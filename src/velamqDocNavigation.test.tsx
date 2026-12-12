@@ -2,12 +2,39 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import App from './App'
+import { getVelaMQDocs } from './velamqDocVersions'
 
 afterEach(() => { cleanup(); window.location.hash = ''; localStorage.clear() })
 
-describe('VelaMQ 0.0.2 navigation', () => {
+describe('VelaMQ versioned navigation', () => {
+  it('opens the preview by default and restores a versioned article after reload and history navigation', () => {
+    window.history.replaceState(null, '', '#docs')
+    const preview = getVelaMQDocs('zh')
+    render(<App />)
+    expect(screen.getByRole('heading', { name: preview.documents['release-notes'].title })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: preview.documents.outbox.title, exact: true }))
+    expect(window.location.hash).toBe('#docs/velamq/v0.0.3/outbox')
+    cleanup()
+    render(<App />)
+    expect(screen.getByRole('heading', { name: preview.documents.outbox.title })).toBeInTheDocument()
+    window.history.replaceState(null, '', '#docs/velamq/install/linux')
+    fireEvent.popState(window)
+    expect(screen.getByRole('button', { name: '版本: v0.0.2' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Linux 安装与服务管理' })).toBeInTheDocument()
+  })
+
+  it('keeps a shared Chinese preview link readable with an English preference', () => {
+    localStorage.setItem('hannet-locale', 'en')
+    window.history.replaceState(null, '', '#docs/velamq/v0.0.3/performance-recovery')
+    render(<App />)
+    expect(screen.getByRole('heading', { name: getVelaMQDocs('zh').documents['performance-recovery'].title })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '语言: 中文' }))
+    fireEvent.click(screen.getByRole('option', { name: 'English' }))
+    expect(screen.getByRole('button', { name: 'Version: v0.0.1' })).toBeInTheDocument()
+  })
+
   it('switches real content and search scope when choosing a version', () => {
-    window.location.hash = '#docs'
+    window.history.replaceState(null, '', '#docs/velamq/v0.0.2/release-notes')
     localStorage.setItem('hannet-locale', 'zh')
     render(<App />)
     expect(screen.getByRole('heading', { name: 'VelaMQ 0.0.2 版本说明' })).toBeInTheDocument()
@@ -31,7 +58,7 @@ describe('VelaMQ 0.0.2 navigation', () => {
   })
 
   it('nests functions and offline guides inside the existing rule-engine branch', () => {
-    window.location.hash = '#docs'
+    window.history.replaceState(null, '', '#docs/velamq/v0.0.2/release-notes')
     localStorage.setItem('hannet-locale', 'zh')
     render(<App />)
     const titles = ['内置函数与输入输出', '模板函数', 'Redis 离线消息', 'MySQL 离线消息']
@@ -60,7 +87,7 @@ describe('VelaMQ 0.0.2 navigation', () => {
   })
 
   it('exposes the original full guide in 0.0.2 with updated screenshots', () => {
-    window.location.hash = '#docs'
+    window.history.replaceState(null, '', '#docs/velamq/v0.0.2/release-notes')
     localStorage.setItem('hannet-locale', 'zh')
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: '展开 快速开始' }))

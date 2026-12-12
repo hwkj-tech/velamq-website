@@ -5,10 +5,19 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 describe('versioned VelaMQ documentation', () => {
-  it('defaults to the new Chinese manual and keeps the archive independent', () => {
-    const latest = getVelaMQDocs('zh')
+  it('defaults to the Chinese preview with its own articles', () => {
+    const preview = getVelaMQDocs('zh')
+    expect(preview.versions[0]).toMatchObject({ id: 'v0.0.3', status: 'preview' })
+    expect(preview.defaultDocumentId).toBe('release-notes')
+    expect(Object.keys(preview.documents)).toEqual(expect.arrayContaining(['release-notes', 'outbox', 'offline-local', 'performance-recovery', 'upgrade']))
+    expect(getVelaMQDocs('zh', 'v0.0.2').documents.outbox).toBeUndefined()
+    expect(getVelaMQDocs('en', 'v0.0.3')).toBe(velamqDocs.en)
+  })
+
+  it('keeps the full 0.0.2 manual and the older archive independent', () => {
+    const latest = getVelaMQDocs('zh', 'v0.0.2')
     const old = getVelaMQDocs('zh', 'v0.0.1')
-    expect(latest.versions.map(version => version.id)).toEqual(['v0.0.2', 'v0.0.1'])
+    expect(latest.versions.map(version => version.id)).toEqual(['v0.0.3', 'v0.0.2', 'v0.0.1'])
     expect(Object.keys(latest.documents)).toHaveLength(Object.keys(old.documents).length + 10)
     for (const id of Object.keys(old.documents)) expect(latest.documents[id], id).toBeDefined()
     const currentNav = latest.groups.flatMap(group => group.entries).filter(entry => entry.type === 'doc').map(entry => entry.id)
@@ -23,7 +32,7 @@ describe('versioned VelaMQ documentation', () => {
   })
 
   it('retains original installation, datasource and function configuration content', () => {
-    const latest = getVelaMQDocs('zh')
+    const latest = getVelaMQDocs('zh', 'v0.0.2')
     for (const id of ['install/linux', 'install/macos', 'install/windows', 'guide/rule-engine/functions', 'guide/datasources/kafka', 'guide/datasources/redis', 'guide/cluster']) {
       for (const heading of velamqDocs.zh.documents[id].headings) {
         expect(latest.documents[id].headings.some(value => value.id === heading.id), `${id}: ${heading.text}`).toBe(true)
@@ -32,7 +41,7 @@ describe('versioned VelaMQ documentation', () => {
   })
 
   it('places each new function and offline article under rule engine exactly once', () => {
-    const catalog = getVelaMQDocs('zh')
+    const catalog = getVelaMQDocs('zh', 'v0.0.2')
     expect(catalog.groups.map(group => group.title)).not.toContain('规则引擎与函数')
     expect(catalog.groups.map(group => group.title)).not.toContain('离线消息')
     const guides = catalog.groups.find(group => group.title === '功能指南')!
@@ -52,7 +61,7 @@ describe('versioned VelaMQ documentation', () => {
   })
 
   it('omits duplicate event and custom-function navigation without removing examples', () => {
-    const catalog = getVelaMQDocs('zh')
+    const catalog = getVelaMQDocs('zh', 'v0.0.2')
     const ids = catalog.groups.flatMap(group => group.entries).filter(entry => entry.type === 'doc').map(entry => entry.id)
     for (const id of ['rules', 'custom-functions']) {
       expect(ids).not.toContain(id)
@@ -64,7 +73,7 @@ describe('versioned VelaMQ documentation', () => {
   })
 
   it('documents complete rule inputs for all eleven event types', () => {
-    const doc = getVelaMQDocs('zh').documents['guide/rule-engine/events-sql']
+    const doc = getVelaMQDocs('zh', 'v0.0.2').documents['guide/rule-engine/events-sql']
     const base = ['client_id', 'timestamp', 'client_ip', 'client_port', 'node_ip', 'username']
     const message = ['topic', 'qos', 'message_id', 'id']
     const fields: Record<string, string[]> = {
@@ -93,7 +102,7 @@ describe('versioned VelaMQ documentation', () => {
   })
 
   it('removes retired monitoring UI and keeps external metric collection', () => {
-    const latest = getVelaMQDocs('zh')
+    const latest = getVelaMQDocs('zh', 'v0.0.2')
     for (const [id, doc] of Object.entries(latest.documents)) {
       const content = JSON.stringify(doc)
       expect(content, id).not.toMatch(/监控指标|metrics\.png|warmup|sampler|指标历史页面|RocksDB metrics keyspace|\/metrics\/history\?since_ms/)
@@ -115,8 +124,8 @@ describe('versioned VelaMQ documentation', () => {
     expect(JSON.stringify(velamqDocs.zh.documents['guide/metrics-connections'])).toContain('metrics.png')
   })
 
-  it('has valid navigation and table-of-contents targets for every new document', () => {
-    const catalog = getVelaMQDocs('zh')
+  it.each(['v0.0.2', 'v0.0.3'])('has valid navigation and table-of-contents targets in %s', (version) => {
+    const catalog = getVelaMQDocs('zh', version)
     for (const group of catalog.groups) {
       for (const entry of group.entries) {
         if (entry.type === 'doc') expect(catalog.documents[entry.id]).toBeDefined()
@@ -138,7 +147,7 @@ describe('versioned VelaMQ documentation', () => {
   })
 
   it('uses 0.0.2 download links and install paths without changing the archive or rollback paths', () => {
-    const latest = getVelaMQDocs('zh').documents
+    const latest = getVelaMQDocs('zh', 'v0.0.2').documents
     const archive = getVelaMQDocs('zh', 'v0.0.1').documents
     const downloads = JSON.stringify(latest['install/package'])
     expect(downloads).toContain('当前公开安装包版本为 `0.0.2`')

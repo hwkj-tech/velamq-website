@@ -201,7 +201,10 @@ describe('HanNet homepage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'VelaMQ 文档中心' })).toBeInTheDocument()
     expect(screen.getByRole('search', { name: '浏览 VelaMQ 文档、规则、API' })).toBeInTheDocument()
     expect(within(screen.getByRole('complementary', { name: 'VelaMQ 文档目录' })).queryByRole('search')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '版本: v0.0.2' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '版本: v0.0.3' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: /VelaMQ 0\.0\.3/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '版本: v0.0.3' }))
+    await user.click(screen.getByRole('option', { name: /v0.0.2/ }))
     expect(screen.getByRole('heading', { level: 3, name: 'VelaMQ 0.0.2 版本说明' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '内置函数与输入输出' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '展开 规则引擎' }))
@@ -221,7 +224,7 @@ describe('HanNet homepage', () => {
     render(<App />)
 
     await chooseDocsProduct(user, '文档')
-    await user.click(screen.getByRole('button', { name: '版本: v0.0.2' }))
+    await user.click(screen.getByRole('button', { name: '版本: v0.0.3' }))
     await user.click(screen.getByRole('option', { name: /v0.0.1/ }))
 
     const searchbox = screen.getByRole('searchbox', { name: '浏览 VelaMQ 文档、规则、API' })
@@ -305,7 +308,7 @@ describe('HanNet homepage', () => {
     render(<App />)
 
     await chooseDocsProduct(user, '文档')
-    await user.click(screen.getByRole('button', { name: '版本: v0.0.2' }))
+    await user.click(screen.getByRole('button', { name: '版本: v0.0.3' }))
     await user.click(screen.getByRole('option', { name: /v0.0.1/ }))
 
     expect(screen.getByRole('heading', { level: 3, name: '产品介绍' })).toBeInTheDocument()
@@ -379,7 +382,7 @@ describe('HanNet homepage', () => {
     render(<App />)
 
     await chooseDocsProduct(user, '文档')
-    await user.click(screen.getByRole('button', { name: '版本: v0.0.2' }))
+    await user.click(screen.getByRole('button', { name: '版本: v0.0.3' }))
     await user.click(screen.getByRole('option', { name: /v0.0.1/ }))
 
     expect(screen.queryByRole('button', { name: 'Linux 安装与服务管理' })).not.toBeInTheDocument()

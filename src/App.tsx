@@ -44,6 +44,7 @@ import {
   companyName,
   mailTo,
   phoneTo,
+  productIds,
   salesEmail,
   salesPhone,
   translations,
@@ -59,7 +60,7 @@ import {
   type VelaMQDocNavEntry,
   type VelaMQDocsCatalog,
 } from './velamqDocs'
-import { getVelaMQDocs } from './velamqDocVersions'
+import { getVelaMQDocs, resolveVelaMQVersion } from './velamqDocVersions'
 import { createVelaEdgeDocsCatalog } from './velaedgeDocs'
 
 const capabilityIcons = [Server, Workflow, Database, Activity, ShieldCheck, Cable]
@@ -324,6 +325,19 @@ const footerTargetByLabel: Record<string, FooterTarget> = {
 
 const isViewId = (id: string): id is ViewId => viewIds.includes(id as ViewId)
 
+function parseDocsHash(hash: string) {
+  const parts = hash.startsWith('#docs/') ? hash.slice(6).split('/') : []
+  const product = productIds.find(id => id === parts[0])
+  if (product) parts.shift()
+  const versionMatch = /^v?(\d+\.\d+\.\d+)$/.exec(parts[0] ?? '')
+  if (versionMatch) parts.shift()
+  return { product: product ?? 'velamq', version: versionMatch ? `v${versionMatch[1]}` : undefined, topic: parts.join('/') }
+}
+
+function docsHash(product: ProductId, version: string, topic: string) {
+  return `#docs/${product}/${version}/${topic}`
+}
+
 const readInitialLocale = (): Locale => {
   try {
     return window.localStorage.getItem(localeStorageKey) === 'en' ? 'en' : 'zh'
@@ -569,12 +583,14 @@ const renderDocsBlock = (
 }
 
 function App() {
-  const [locale, setLocale] = useState<Locale>(readInitialLocale)
-  const [activeView, setActiveView] = useState<ViewId>(() => viewFromHash(window.location.hash))
+  const [preferredLocale, setLocale] = useState<Locale>(readInitialLocale)
+  const [hash, setHash] = useState(() => window.location.hash)
+  const activeView = viewFromHash(hash)
+  const { product: activeDocsProduct, version: requestedVersion, topic: activeDocsTopic } = parseDocsHash(hash)
+  // Version-specific Chinese links can also be shared with users browsing the English site.
+  const locale = activeDocsProduct === 'velamq' && (requestedVersion === 'v0.0.3' || requestedVersion === 'v0.0.2')
+    ? 'zh' : preferredLocale
   const [activeProduct, setActiveProduct] = useState<ProductId>('velamq')
-  const [activeDocsProduct, setActiveDocsProduct] = useState<ProductId>('velamq')
-  const [activeDocsVersion, setActiveDocsVersion] = useState(() => getVelaMQDocs(locale).versions[0].id)
-  const [activeDocsTopic, setActiveDocsTopic] = useState(() => getVelaMQDocs(locale).defaultDocumentId)
   const [contactForm, setContactForm] = useState<ContactFormState>(initialContactForm)
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false)
   const [isDocsMenuOpen, setIsDocsMenuOpen] = useState(false)
@@ -592,8 +608,11 @@ function App() {
     }),
     [locale],
   )
+  const selectedDocsVersion = activeDocsProduct === 'velamq'
+    ? resolveVelaMQVersion(locale, requestedVersion, activeDocsTopic)
+    : docsCatalogs[activeDocsProduct].versions.find(entry => entry.id === requestedVersion) ?? docsCatalogs[activeDocsProduct].versions[0]
   const docsCatalog = activeDocsProduct === 'velamq'
-    ? getVelaMQDocs(locale, activeDocsVersion)
+    ? getVelaMQDocs(locale, selectedDocsVersion.id)
     : docsCatalogs[activeDocsProduct]
   const docsProductOptions = useMemo(
     () =>
@@ -610,14 +629,8 @@ function App() {
   )
   const selectedProductIndex = copy.products.findIndex((product) => product.id === selectedProduct.id)
   const SelectedProductIcon = productIcons[selectedProductIndex] ?? Server
-  const selectedDocsVersion = useMemo(
-    () => docsCatalog.versions.find((version) => version.id === activeDocsVersion) ?? docsCatalog.versions[0],
-    [activeDocsVersion, docsCatalog.versions],
-  )
-  const selectedDocsDocument = useMemo(
-    () => docsCatalog.documents[activeDocsTopic] ?? docsCatalog.documents[docsCatalog.defaultDocumentId],
-    [activeDocsTopic, docsCatalog.defaultDocumentId, docsCatalog.documents],
-  )
+  const selectedDocsDocument = docsCatalog.documents[activeDocsTopic]?.id === activeDocsTopic
+    ? docsCatalog.documents[activeDocsTopic] : docsCatalog.documents[docsCatalog.defaultDocumentId]
   const docsSearchResults = useMemo(() => {
     const query = docsSearchQuery.trim().toLocaleLowerCase()
 
@@ -689,10 +702,12 @@ function App() {
 
   useEffect(() => {
     const syncViewFromLocation = () => {
-      setActiveView(viewFromHash(window.location.hash))
+      setHash(window.location.hash)
+      setDocsSearchQuery('')
+      setExpandedDocsBranches([])
+      setIsDocsVersionMenuOpen(false)
     }
 
-    syncViewFromLocation()
     window.addEventListener('hashchange', syncViewFromLocation)
     window.addEventListener('popstate', syncViewFromLocation)
 
@@ -706,11 +721,11 @@ function App() {
     document.documentElement.lang = copy.lang
 
     try {
-      window.localStorage.setItem(localeStorageKey, locale)
+      window.localStorage.setItem(localeStorageKey, preferredLocale)
     } catch {
       return
     }
-  }, [copy.lang, locale])
+  }, [copy.lang, preferredLocale])
 
   useEffect(() => {
     const focusDocsSearch = (event: globalThis.KeyboardEvent) => {
@@ -726,14 +741,11 @@ function App() {
     return () => window.removeEventListener('keydown', focusDocsSearch)
   }, [activeView])
 
-  const activateView = (view: ViewId) => {
-    setActiveView(view)
-
-    const hash = `#${view}`
-    if (window.location.hash !== hash) {
-      window.history.pushState(null, '', hash)
-    }
+  const navigate = (nextHash: string) => {
+    if (window.location.hash !== nextHash) window.history.pushState(null, '', nextHash)
+    setHash(nextHash)
   }
+  const activateView = (view: ViewId) => navigate(`#${view}`)
 
   const handleViewClick = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     if (!isViewId(id)) {
@@ -762,6 +774,13 @@ function App() {
 
   const selectLanguage = (nextLocale: Locale) => {
     setLocale(nextLocale)
+    if (nextLocale !== locale && activeView === 'docs' && activeDocsProduct === 'velamq') {
+      const next = getVelaMQDocs(nextLocale)
+      const topic = next.documents[activeDocsTopic]?.id === activeDocsTopic ? activeDocsTopic : next.defaultDocumentId
+      navigate(docsHash('velamq', next.versions[0].id, topic))
+      setDocsSearchQuery('')
+      setExpandedDocsBranches([])
+    }
     setIsLanguageMenuOpen(false)
   }
 
@@ -789,17 +808,14 @@ function App() {
 
   const selectDocsProduct = (product: ProductId) => {
     const nextCatalog = docsCatalogs[product]
-    setActiveDocsProduct(product)
-    setActiveDocsTopic(nextCatalog.defaultDocumentId)
-    setActiveDocsVersion(nextCatalog.versions[0]?.id ?? 'v0.0.1')
+    navigate(docsHash(product, nextCatalog.versions[0].id, nextCatalog.defaultDocumentId))
     setExpandedDocsBranches([])
     setDocsSearchQuery('')
     setIsDocsMenuOpen(false)
-    activateView('docs')
   }
 
   const selectDocsTopic = (topicId: string) => {
-    setActiveDocsTopic(topicId)
+    navigate(docsHash(activeDocsProduct, selectedDocsVersion.id, topicId))
 
     if (typeof window.requestAnimationFrame !== 'function') {
       return
@@ -842,8 +858,8 @@ function App() {
 
   const selectDocsVersion = (versionId: string) => {
     const nextCatalog = activeDocsProduct === 'velamq' ? getVelaMQDocs(locale, versionId) : docsCatalog
-    setActiveDocsVersion(versionId)
-    if (!nextCatalog.documents[activeDocsTopic]) setActiveDocsTopic(nextCatalog.defaultDocumentId)
+    const topic = nextCatalog.documents[activeDocsTopic]?.id === activeDocsTopic ? activeDocsTopic : nextCatalog.defaultDocumentId
+    navigate(docsHash(activeDocsProduct, versionId, topic))
     setDocsSearchQuery('')
     setExpandedDocsBranches([])
     setIsDocsVersionMenuOpen(false)

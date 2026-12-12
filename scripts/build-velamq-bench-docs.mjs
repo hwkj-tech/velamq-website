@@ -38,10 +38,10 @@ function catalog(locale) {
     commandLabel: zh ? '启动本机服务' : 'Start the local service',
     defaultDocumentId: 'overview',
     versions: [{
-      id: 'preview',
-      label: zh ? '多协议预览版' : 'Preview',
+      id: 'v0.4.0',
+      label: 'v0.4.0',
       date: 'HTTP · MQTT · WebSocket',
-      status: 'preview',
+      status: 'stable',
       note: zh ? '适用于多协议单机工作台。' : 'For the single-host multi-protocol workbench.',
       command: './velamq-bench',
     }],

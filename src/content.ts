@@ -96,7 +96,7 @@ export const translations = {
         label: '上线验证产品',
         summary: '容量评估与上线验证工具',
         text: '在同一场景中测试 HTTP、MQTT 和 WebSocket，实时查看吞吐和延迟，比较版本升级前后的性能变化。',
-        tags: ['多协议预览版', '场景编排', '基线对比'],
+        tags: ['HTTP · MQTT · WebSocket', '场景编排', '基线对比'],
       },
       {
         id: 'velaedge',
@@ -603,7 +603,7 @@ export const translations = {
         label: 'Launch validation product',
         summary: 'Capacity assessment and launch validation tool',
         text: 'Test HTTP, MQTT and WebSocket in one scenario, watch live throughput and latency, and compare performance across releases.',
-        tags: ['Multi-protocol preview', 'Scenarios', 'Baseline comparison'],
+        tags: ['HTTP · MQTT · WebSocket', 'Scenarios', 'Baseline comparison'],
       },
       {
         id: 'velaedge',

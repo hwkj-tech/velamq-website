@@ -1,10 +1,22 @@
-# 安装与启动
+# 下载与安装
 
-用包含 Web 控制台的多协议预览包启动本机服务。服务默认监听 127.0.0.1 的 8088 端口，场景、配置和历史记录保存在本机 SQLite 数据库。
+选择与操作系统和处理器匹配的 VelaMQ Bench 0.4.0 安装包。每个包都包含压测引擎和 Web 控制台，解压后即可启动。
 
-## 确认版本和文件
+## 下载安装包
 
-[GitHub Releases](https://github.com/hwkj-tech/velamq-bench/releases) 列出了已公开的安装包。多协议预览版尚未作为正式版本发布。若已有预览包，请选择适合操作系统和 CPU 架构的文件，解压后进入包含以下文件的目录。
+以下文件来自 [GitHub Release v0.4.0](https://github.com/hwkj-tech/velamq-bench/releases/tag/v0.4.0)。在 Linux 或 macOS 上可运行 `uname -m` 查看处理器架构。
+
+| 平台 | 处理器 | 下载 |
+| --- | --- | --- |
+| Linux | x86_64 | [velamq-bench-v0.4.0-linux-x86_64-musl.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-linux-x86_64-musl.tar.gz) |
+| Linux | ARM64 | [velamq-bench-v0.4.0-linux-aarch64-musl.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-linux-aarch64-musl.tar.gz) |
+| macOS | Apple Silicon | [velamq-bench-v0.4.0-macos-aarch64.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-macos-aarch64.tar.gz) |
+| macOS | Intel | [velamq-bench-v0.4.0-macos-x86_64.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-macos-x86_64.tar.gz) |
+| Windows | x86_64 | [velamq-bench-v0.4.0-windows-x86_64.zip](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-windows-x86_64.zip) |
+
+下载 [SHA256SUMS](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/SHA256SUMS) 后，找到对应文件名。Linux 使用 `sha256sum`，macOS 使用 `shasum -a 256`，Windows PowerShell 使用 `Get-FileHash -Algorithm SHA256`，在命令后加上安装包文件名并核对输出。校验通过后解压。
+
+## 解压后的文件
 
 | 文件或目录 | 用途 |
 | --- | --- |

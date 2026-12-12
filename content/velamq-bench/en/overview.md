@@ -2,11 +2,11 @@
 
 VelaMQ Bench generates HTTP, MQTT and WebSocket traffic from one host. Start with the built-in HTTP health check to see a complete run before switching to your service.
 
-**Which build to use**　This guide covers the multi-protocol preview. Look for HTTP, MQTT and WebSocket under Request. The published [v0.3.0 release](https://github.com/hwkj-tech/velamq-bench/releases/tag/v0.3.0) focuses on MQTT and has a different interface and feature set.
+This guide covers **v0.4.0**. [Download a package for your platform](install.md). Back up your data before upgrading from v0.3.0. Bench now runs on one host and no longer includes remote Agents or distributed scheduling.
 
 ## Run your first test
 
-1. Follow [Installation and startup](install.md) and open `http://127.0.0.1:8088`. Check that the top bar says Engine online.
+1. Follow [Download and install](install.md) and open `http://127.0.0.1:8088`. Check that the top bar says Engine online.
 2. In Workbench, keep the default HTTP GET request. Confirm the URL is `http://127.0.0.1:8088/api/v2/health`. Bench provides this endpoint, so no broker is required.
 3. Keep 10 concurrent users and a 60-second duration. With Total rate selected, the target rises from 10 to 100 requests per second over 30 seconds and then stays at 100.
 4. Select Start test. Watch requests and successful replies in the run details, then check the error count. You can stop early and review saved samples in Runs.

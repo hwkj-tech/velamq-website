@@ -6,7 +6,7 @@
 
 访问 `http://127.0.0.1:8088/api/v2/health`。若连接失败，检查终端中的启动错误、监听地址和端口。若能看到 JSON 但控制台打不开，请确认 `web/dist/index.html` 和 `assets` 目录完整，核对[环境变量](install.md)。
 
-若工作台没有 HTTP 和 WebSocket 选项，请确认服务程序与静态文件来自同一份多协议预览包。旧版支持的 MQTT over WebSocket 用于连接 MQTT Broker。
+若工作台没有 HTTP 和 WebSocket 选项，请确认服务程序与静态文件来自同一份 v0.4.0 安装包。旧版支持的 MQTT over WebSocket 用于连接 MQTT Broker。
 
 ## 无法开始下一次运行
 

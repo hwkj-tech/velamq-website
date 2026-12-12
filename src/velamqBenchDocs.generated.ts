@@ -17,10 +17,10 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
     "defaultDocumentId": "overview",
     "versions": [
       {
-        "id": "preview",
-        "label": "多协议预览版",
+        "id": "v0.4.0",
+        "label": "v0.4.0",
         "date": "HTTP · MQTT · WebSocket",
-        "status": "preview",
+        "status": "stable",
         "note": "适用于多协议单机工作台。",
         "command": "./velamq-bench"
       }
@@ -38,7 +38,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           {
             "type": "doc",
             "id": "install",
-            "label": "安装与启动",
+            "label": "下载与安装",
             "depth": 0
           }
         ]
@@ -133,7 +133,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
         "blocks": [
           {
             "type": "paragraph",
-            "text": "**适用版本**　本手册介绍多协议预览版。打开控制台后，确认「请求配置」中有 HTTP、MQTT 和 WebSocket 三个选项。公开发布的 [v0.3.0](https://github.com/hwkj-tech/velamq-bench/releases/tag/v0.3.0) 面向 MQTT，界面和功能与本手册有差异。"
+            "text": "本手册适用于 **v0.4.0**。请先[下载对应平台的安装包](install.md)。从 v0.3.0 升级时，先备份原数据目录。新版在单机上执行压测，已移除远程 Agent 与分布式调度。"
           },
           {
             "type": "heading",
@@ -145,7 +145,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
             "type": "list",
             "ordered": true,
             "items": [
-              "按[安装与启动](install.md)启动服务，在浏览器中打开 `http://127.0.0.1:8088`，确认右上角显示「引擎在线」。",
+              "按[下载与安装](install.md)中的步骤启动服务，在浏览器中打开 `http://127.0.0.1:8088`，确认右上角显示「引擎在线」。",
               "在「压测工作台」保留默认的 HTTP GET 请求，检查地址为 `http://127.0.0.1:8088/api/v2/health`。这个接口由 Bench 自己提供，无需准备 Broker。",
               "保留 10 个并发用户和 60 秒时长。选择「总速率」，前 30 秒从 10 RPS 爬升到 100 RPS，随后保持 100 RPS。",
               "点击「开始压测」。在运行详情中观察请求速率和成功响应，再检查错误数。可以随时停止，已保存的采样可在「运行记录」中查看。"
@@ -217,32 +217,37 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
       },
       "install": {
         "id": "install",
-        "title": "安装与启动",
-        "summary": "用包含 Web 控制台的多协议预览包启动本机服务。服务默认监听 127.0.0.1 的 8088 端口，场景、配置和历史记录保存在本机 SQLite 数据库。",
+        "title": "下载与安装",
+        "summary": "选择与操作系统和处理器匹配的 VelaMQ Bench 0.4.0 安装包。每个包都包含压测引擎和 Web 控制台，解压后即可启动。",
         "sourcePath": "content/velamq-bench/zh/install.md",
         "headings": [
           {
             "id": "install-section-1",
             "level": 2,
-            "text": "确认版本和文件"
+            "text": "下载安装包"
           },
           {
             "id": "install-section-2",
             "level": 2,
-            "text": "Linux 与 macOS"
+            "text": "解压后的文件"
           },
           {
             "id": "install-section-3",
             "level": 2,
-            "text": "Windows PowerShell"
+            "text": "Linux 与 macOS"
           },
           {
             "id": "install-section-4",
             "level": 2,
-            "text": "检查服务"
+            "text": "Windows PowerShell"
           },
           {
             "id": "install-section-5",
+            "level": 2,
+            "text": "检查服务"
+          },
+          {
+            "id": "install-section-6",
             "level": 2,
             "text": "备份和访问控制"
           }
@@ -252,11 +257,56 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
             "type": "heading",
             "id": "install-section-1",
             "level": 2,
-            "text": "确认版本和文件"
+            "text": "下载安装包"
           },
           {
             "type": "paragraph",
-            "text": "[GitHub Releases](https://github.com/hwkj-tech/velamq-bench/releases) 列出了已公开的安装包。多协议预览版尚未作为正式版本发布。若已有预览包，请选择适合操作系统和 CPU 架构的文件，解压后进入包含以下文件的目录。"
+            "text": "以下文件来自 [GitHub Release v0.4.0](https://github.com/hwkj-tech/velamq-bench/releases/tag/v0.4.0)。在 Linux 或 macOS 上可运行 `uname -m` 查看处理器架构。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "平台",
+              "处理器",
+              "下载"
+            ],
+            "rows": [
+              [
+                "Linux",
+                "x86_64",
+                "[velamq-bench-v0.4.0-linux-x86_64-musl.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-linux-x86_64-musl.tar.gz)"
+              ],
+              [
+                "Linux",
+                "ARM64",
+                "[velamq-bench-v0.4.0-linux-aarch64-musl.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-linux-aarch64-musl.tar.gz)"
+              ],
+              [
+                "macOS",
+                "Apple Silicon",
+                "[velamq-bench-v0.4.0-macos-aarch64.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-macos-aarch64.tar.gz)"
+              ],
+              [
+                "macOS",
+                "Intel",
+                "[velamq-bench-v0.4.0-macos-x86_64.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-macos-x86_64.tar.gz)"
+              ],
+              [
+                "Windows",
+                "x86_64",
+                "[velamq-bench-v0.4.0-windows-x86_64.zip](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-windows-x86_64.zip)"
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "下载 [SHA256SUMS](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/SHA256SUMS) 后，找到对应文件名。Linux 使用 `sha256sum`，macOS 使用 `shasum -a 256`，Windows PowerShell 使用 `Get-FileHash -Algorithm SHA256`，在命令后加上安装包文件名并核对输出。校验通过后解压。"
+          },
+          {
+            "type": "heading",
+            "id": "install-section-2",
+            "level": 2,
+            "text": "解压后的文件"
           },
           {
             "type": "table",
@@ -281,7 +331,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           },
           {
             "type": "heading",
-            "id": "install-section-2",
+            "id": "install-section-3",
             "level": 2,
             "text": "Linux 与 macOS"
           },
@@ -296,7 +346,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           },
           {
             "type": "heading",
-            "id": "install-section-3",
+            "id": "install-section-4",
             "level": 2,
             "text": "Windows PowerShell"
           },
@@ -311,7 +361,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           },
           {
             "type": "heading",
-            "id": "install-section-4",
+            "id": "install-section-5",
             "level": 2,
             "text": "检查服务"
           },
@@ -346,7 +396,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           },
           {
             "type": "heading",
-            "id": "install-section-5",
+            "id": "install-section-6",
             "level": 2,
             "text": "备份和访问控制"
           },
@@ -1366,7 +1416,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           },
           {
             "type": "paragraph",
-            "text": "若工作台没有 HTTP 和 WebSocket 选项，请确认服务程序与静态文件来自同一份多协议预览包。旧版支持的 MQTT over WebSocket 用于连接 MQTT Broker。"
+            "text": "若工作台没有 HTTP 和 WebSocket 选项，请确认服务程序与静态文件来自同一份 v0.4.0 安装包。旧版支持的 MQTT over WebSocket 用于连接 MQTT Broker。"
           },
           {
             "type": "heading",
@@ -2174,10 +2224,10 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
     "defaultDocumentId": "overview",
     "versions": [
       {
-        "id": "preview",
-        "label": "Preview",
+        "id": "v0.4.0",
+        "label": "v0.4.0",
         "date": "HTTP · MQTT · WebSocket",
-        "status": "preview",
+        "status": "stable",
         "note": "For the single-host multi-protocol workbench.",
         "command": "./velamq-bench"
       }
@@ -2195,7 +2245,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           {
             "type": "doc",
             "id": "install",
-            "label": "Installation and startup",
+            "label": "Download and install",
             "depth": 0
           }
         ]
@@ -2290,7 +2340,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
         "blocks": [
           {
             "type": "paragraph",
-            "text": "**Which build to use**　This guide covers the multi-protocol preview. Look for HTTP, MQTT and WebSocket under Request. The published [v0.3.0 release](https://github.com/hwkj-tech/velamq-bench/releases/tag/v0.3.0) focuses on MQTT and has a different interface and feature set."
+            "text": "This guide covers **v0.4.0**. [Download a package for your platform](install.md). Back up your data before upgrading from v0.3.0. Bench now runs on one host and no longer includes remote Agents or distributed scheduling."
           },
           {
             "type": "heading",
@@ -2302,7 +2352,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
             "type": "list",
             "ordered": true,
             "items": [
-              "Follow [Installation and startup](install.md) and open `http://127.0.0.1:8088`. Check that the top bar says Engine online.",
+              "Follow [Download and install](install.md) and open `http://127.0.0.1:8088`. Check that the top bar says Engine online.",
               "In Workbench, keep the default HTTP GET request. Confirm the URL is `http://127.0.0.1:8088/api/v2/health`. Bench provides this endpoint, so no broker is required.",
               "Keep 10 concurrent users and a 60-second duration. With Total rate selected, the target rises from 10 to 100 requests per second over 30 seconds and then stays at 100.",
               "Select Start test. Watch requests and successful replies in the run details, then check the error count. You can stop early and review saved samples in Runs."
@@ -2374,32 +2424,37 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
       },
       "install": {
         "id": "install",
-        "title": "Installation and startup",
-        "summary": "Start the local service from a multi-protocol preview package that includes the Web console. By default, Bench listens on port 8088 on 127.0.0.1 and stores scenarios, profiles and runs in a local SQLite database.",
+        "title": "Download and install",
+        "summary": "Choose the VelaMQ Bench 0.4.0 package for your operating system and processor. Each archive includes the load engine and Web console.",
         "sourcePath": "content/velamq-bench/en/install.md",
         "headings": [
           {
             "id": "install-section-1",
             "level": 2,
-            "text": "Check the build and files"
+            "text": "Download a package"
           },
           {
             "id": "install-section-2",
             "level": 2,
-            "text": "Linux and macOS"
+            "text": "Files in the package"
           },
           {
             "id": "install-section-3",
             "level": 2,
-            "text": "Windows PowerShell"
+            "text": "Linux and macOS"
           },
           {
             "id": "install-section-4",
             "level": 2,
-            "text": "Check the service"
+            "text": "Windows PowerShell"
           },
           {
             "id": "install-section-5",
+            "level": 2,
+            "text": "Check the service"
+          },
+          {
+            "id": "install-section-6",
             "level": 2,
             "text": "Backups and access"
           }
@@ -2409,11 +2464,56 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
             "type": "heading",
             "id": "install-section-1",
             "level": 2,
-            "text": "Check the build and files"
+            "text": "Download a package"
           },
           {
             "type": "paragraph",
-            "text": "[GitHub Releases](https://github.com/hwkj-tech/velamq-bench/releases) lists publicly available packages. The multi-protocol preview has yet to ship as a stable release. If you have a preview package, choose the build for your operating system and CPU, extract it and open the directory containing these files."
+            "text": "The files below are from [GitHub Release v0.4.0](https://github.com/hwkj-tech/velamq-bench/releases/tag/v0.4.0). On Linux and macOS, run `uname -m` to check the processor architecture."
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Platform",
+              "Processor",
+              "Download"
+            ],
+            "rows": [
+              [
+                "Linux",
+                "x86_64",
+                "[velamq-bench-v0.4.0-linux-x86_64-musl.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-linux-x86_64-musl.tar.gz)"
+              ],
+              [
+                "Linux",
+                "ARM64",
+                "[velamq-bench-v0.4.0-linux-aarch64-musl.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-linux-aarch64-musl.tar.gz)"
+              ],
+              [
+                "macOS",
+                "Apple Silicon",
+                "[velamq-bench-v0.4.0-macos-aarch64.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-macos-aarch64.tar.gz)"
+              ],
+              [
+                "macOS",
+                "Intel",
+                "[velamq-bench-v0.4.0-macos-x86_64.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-macos-x86_64.tar.gz)"
+              ],
+              [
+                "Windows",
+                "x86_64",
+                "[velamq-bench-v0.4.0-windows-x86_64.zip](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-windows-x86_64.zip)"
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Download [SHA256SUMS](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/SHA256SUMS) and find the matching file name. Run `sha256sum` on Linux, `shasum -a 256` on macOS or `Get-FileHash -Algorithm SHA256` in Windows PowerShell, followed by your archive name. Compare the output with the published checksum before extracting."
+          },
+          {
+            "type": "heading",
+            "id": "install-section-2",
+            "level": 2,
+            "text": "Files in the package"
           },
           {
             "type": "table",
@@ -2438,7 +2538,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           },
           {
             "type": "heading",
-            "id": "install-section-2",
+            "id": "install-section-3",
             "level": 2,
             "text": "Linux and macOS"
           },
@@ -2453,7 +2553,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           },
           {
             "type": "heading",
-            "id": "install-section-3",
+            "id": "install-section-4",
             "level": 2,
             "text": "Windows PowerShell"
           },
@@ -2468,7 +2568,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           },
           {
             "type": "heading",
-            "id": "install-section-4",
+            "id": "install-section-5",
             "level": 2,
             "text": "Check the service"
           },
@@ -2503,7 +2603,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           },
           {
             "type": "heading",
-            "id": "install-section-5",
+            "id": "install-section-6",
             "level": 2,
             "text": "Backups and access"
           },
@@ -3523,7 +3623,7 @@ export const benchDocs: Record<'zh' | 'en', VelaMQDocsCatalog> = {
           },
           {
             "type": "paragraph",
-            "text": "If HTTP and WebSocket are missing from Workbench, confirm that the binary and Web files came from the same multi-protocol preview package. MQTT over WebSocket in older builds connects to MQTT brokers."
+            "text": "If HTTP and WebSocket are missing from Workbench, confirm that the binary and Web files came from the same v0.4.0 package. MQTT over WebSocket in older builds connects to MQTT brokers."
           },
           {
             "type": "heading",

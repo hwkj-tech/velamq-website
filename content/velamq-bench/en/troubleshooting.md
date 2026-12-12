@@ -6,7 +6,7 @@ Check the local health endpoint first. Reproduce the issue with a single request
 
 Open `http://127.0.0.1:8088/api/v2/health`. If the connection fails, check the terminal for startup errors and confirm the address and port. If JSON loads but the console fails, check `web/dist/index.html`, the assets directory and the [environment variables](install.md).
 
-If HTTP and WebSocket are missing from Workbench, confirm that the binary and Web files came from the same multi-protocol preview package. MQTT over WebSocket in older builds connects to MQTT brokers.
+If HTTP and WebSocket are missing from Workbench, confirm that the binary and Web files came from the same v0.4.0 package. MQTT over WebSocket in older builds connects to MQTT brokers.
 
 ## Another test cannot start
 

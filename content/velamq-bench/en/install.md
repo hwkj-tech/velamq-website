@@ -1,10 +1,22 @@
-# Installation and startup
+# Download and install
 
-Start the local service from a multi-protocol preview package that includes the Web console. By default, Bench listens on port 8088 on 127.0.0.1 and stores scenarios, profiles and runs in a local SQLite database.
+Choose the VelaMQ Bench 0.4.0 package for your operating system and processor. Each archive includes the load engine and Web console.
 
-## Check the build and files
+## Download a package
 
-[GitHub Releases](https://github.com/hwkj-tech/velamq-bench/releases) lists publicly available packages. The multi-protocol preview has yet to ship as a stable release. If you have a preview package, choose the build for your operating system and CPU, extract it and open the directory containing these files.
+The files below are from [GitHub Release v0.4.0](https://github.com/hwkj-tech/velamq-bench/releases/tag/v0.4.0). On Linux and macOS, run `uname -m` to check the processor architecture.
+
+| Platform | Processor | Download |
+| --- | --- | --- |
+| Linux | x86_64 | [velamq-bench-v0.4.0-linux-x86_64-musl.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-linux-x86_64-musl.tar.gz) |
+| Linux | ARM64 | [velamq-bench-v0.4.0-linux-aarch64-musl.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-linux-aarch64-musl.tar.gz) |
+| macOS | Apple Silicon | [velamq-bench-v0.4.0-macos-aarch64.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-macos-aarch64.tar.gz) |
+| macOS | Intel | [velamq-bench-v0.4.0-macos-x86_64.tar.gz](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-macos-x86_64.tar.gz) |
+| Windows | x86_64 | [velamq-bench-v0.4.0-windows-x86_64.zip](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/velamq-bench-v0.4.0-windows-x86_64.zip) |
+
+Download [SHA256SUMS](https://github.com/hwkj-tech/velamq-bench/releases/download/v0.4.0/SHA256SUMS) and find the matching file name. Run `sha256sum` on Linux, `shasum -a 256` on macOS or `Get-FileHash -Algorithm SHA256` in Windows PowerShell, followed by your archive name. Compare the output with the published checksum before extracting.
+
+## Files in the package
 
 | File or directory | Purpose |
 | --- | --- |

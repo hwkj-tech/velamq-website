@@ -19,9 +19,9 @@ npm run build
 
 ## VelaMQ 版本文档
 
-中文文档默认打开 [0.0.3 文档预览](https://www.velamq.com/#docs/velamq/v0.0.3/release-notes)。新版提供版本说明、动作 Outbox、本地离线信箱、升级检查及性能与恢复边界。官网直接下载的安装包仍为 0.0.2。版本选择器中可继续查阅 0.0.2 中文完整手册和 0.0.1 归档，英文手册保留 0.0.1。
+中文文档默认打开 [VelaMQ 0.0.3 完整手册](https://www.velamq.com/#docs/velamq/v0.0.3/release-notes)。0.0.3 继承了 0.0.2 的产品、安装部署、安全、数据源、规则引擎、集群和运维章节，并提供动作 Outbox、本地离线信箱、升级回退和性能验证指南。安装包及各平台命令见 [0.0.3 安装包下载](https://www.velamq.com/#docs/velamq/v0.0.3/install/package)。版本选择器保留 0.0.2 和 0.0.1 归档，英文手册沿用 0.0.1。
 
-0.0.3 文章位于 `content/velamq/0.0.3/zh/`，导航顺序在 `scripts/build-velamq-v003-docs.mjs` 中维护。0.0.2 的 Markdown 和归档章节更新位于 `content/velamq/0.0.2/`，历史 0.0.1 内容在 `src/velamqDocs.ts`。更新内容后重新生成版本数据并验证：
+0.0.3 新增文章位于 `content/velamq/0.0.3/zh/`，文档生成入口为 `scripts/build-velamq-v003-docs.mjs`。0.0.2 的 Markdown 和归档章节更新位于 `content/velamq/0.0.2/`，历史 0.0.1 内容在 `src/velamqDocs.ts`。修改文章后，在网站仓库生成版本数据并验证。
 
 ```bash
 npm run docs:generate

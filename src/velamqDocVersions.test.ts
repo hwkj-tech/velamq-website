@@ -2,16 +2,81 @@ import { describe, expect, it } from 'vitest'
 import { getVelaMQDocs } from './velamqDocVersions'
 import { velamqDocs } from './velamqDocs'
 import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { posix, resolve } from 'node:path'
 
 describe('versioned VelaMQ documentation', () => {
-  it('defaults to the Chinese preview with its own articles', () => {
-    const preview = getVelaMQDocs('zh')
-    expect(preview.versions[0]).toMatchObject({ id: 'v0.0.3', status: 'preview' })
-    expect(preview.defaultDocumentId).toBe('release-notes')
-    expect(Object.keys(preview.documents)).toEqual(expect.arrayContaining(['release-notes', 'outbox', 'offline-local', 'performance-recovery', 'upgrade']))
+  it('defaults to the complete Chinese 0.0.3 manual with its own articles', () => {
+    const latest = getVelaMQDocs('zh')
+    expect(latest.versions[0]).toMatchObject({ id: 'v0.0.3', status: 'current' })
+    expect(latest.defaultDocumentId).toBe('release-notes')
+    expect(Object.keys(latest.documents)).toEqual(expect.arrayContaining(['release-notes', 'outbox', 'offline-local', 'performance-recovery', 'upgrade']))
     expect(getVelaMQDocs('zh', 'v0.0.2').documents.outbox).toBeUndefined()
     expect(getVelaMQDocs('en', 'v0.0.3')).toBe(velamqDocs.en)
+  })
+
+  it('carries every 0.0.2 article and the full navigation hierarchy into 0.0.3', () => {
+    const previous = getVelaMQDocs('zh', 'v0.0.2')
+    const latest = getVelaMQDocs('zh', 'v0.0.3')
+    for (const [id, source] of Object.entries(previous.documents)) {
+      const historical = id === 'release-notes' || id === 'upgrade'
+      const inherited = latest.documents[historical ? `previous/${id}` : id]
+      expect(inherited, id).toBeDefined()
+      expect(inherited.blocks.length, id).toBeGreaterThan(0)
+      if (historical) {
+        expect(inherited.blocks, id).toEqual(source.blocks)
+        expect(latest.documents[id].blocks, id).not.toEqual(source.blocks)
+      }
+    }
+
+    // Extend the menu without losing any of its original categories, page order or indentation.
+    for (const group of previous.groups) {
+      const added = latest.groups.find(candidate => candidate.title === group.title)
+      expect(added, group.title).toBeDefined()
+      const originalEntries = group.entries.map(entry => [
+        entry.type, entry.type === 'doc' ? entry.id : entry.label, entry.depth,
+      ])
+      const inheritedEntries = added!.entries
+        .filter(entry => entry.type === 'category' || Object.hasOwn(previous.documents, entry.id))
+        .map(entry => [entry.type, entry.type === 'doc' ? entry.id : entry.label, entry.depth])
+      expect(inheritedEntries, group.title).toEqual(originalEntries)
+    }
+    const navigation = latest.groups.flatMap(group => group.entries)
+      .filter(entry => entry.type === 'doc').map(entry => entry.id)
+    for (const id of ['previous/release-notes', 'previous/upgrade', 'performance-recovery', 'offline-local', 'outbox']) {
+      expect(navigation.filter(item => item === id), id).toHaveLength(1)
+    }
+    expect(latest.groups.find(group => group.title === '版本与升级')?.entries)
+      .toContainEqual(expect.objectContaining({ id: 'performance-recovery' }))
+    expect(previous.documents['previous/release-notes']).toBeUndefined()
+    expect(previous.documents['release-notes'].title).toBe('VelaMQ 0.0.2 版本说明')
+
+    // Keep the original configuration examples and media usable in the inherited guide.
+    for (const id of ['guide/datasources/kafka', 'guide/datasources/redis', 'template-functions']) {
+      const blocks = previous.documents[id].blocks
+      for (const block of blocks.filter(block => block.type === 'code' || block.type === 'image')) {
+        expect(latest.documents[id].blocks, id).toContainEqual(block)
+      }
+    }
+  })
+
+  it('uses the matching ZIP for all five 0.0.3 platforms across download and installation pages', () => {
+    const docs = getVelaMQDocs('zh', 'v0.0.3').documents
+    const downloads = JSON.stringify(docs['install/package'].blocks)
+    for (const [os, platform] of [
+      ['linux', 'linux-musl-x86_64'], ['linux', 'linux-musl-aarch64'],
+      ['macos', 'macos-aarch64'], ['macos', 'macos-x86_64'], ['windows', 'windows-x86_64'],
+    ]) {
+      const file = `velamqd-0.0.3-${platform}.zip`
+      const url = `https://velamq.obs.cn-east-3.myhuaweicloud.com/${file}`
+      expect(downloads, platform).toContain(`[${file}](${url})`)
+      expect(JSON.stringify(docs[`install/${os}`].blocks), platform).toContain(url)
+    }
+    expect(downloads).not.toMatch(/velamqd-0\.0\.[12]-/)
+    for (const os of ['linux', 'macos', 'windows']) {
+      const commands = docs[`install/${os}`].blocks.filter(block => block.type === 'code').map(block => block.code)
+      expect(commands.some(code => code.includes(`velamqd-0.0.3-${os}`) && /unzip|Expand-Archive/.test(code)), os).toBe(true)
+      expect(commands.join('\n'), os).not.toMatch(/velamqd-0\.0\.[12]-[\w-]+\.zip/)
+    }
   })
 
   it('keeps the full 0.0.2 manual and the older archive independent', () => {
@@ -138,6 +203,24 @@ describe('versioned VelaMQ documentation', () => {
       expect(doc.headings).toHaveLength(headings.length)
       for (const block of doc.blocks) {
         if (block.type === 'table') expect(block.rows.every(row => row.length === block.headers.length)).toBe(true)
+      }
+    }
+  })
+
+  it('resolves every manual-to-manual link to an article in 0.0.3', () => {
+    const { documents } = getVelaMQDocs('zh', 'v0.0.3')
+    for (const doc of Object.values(documents)) {
+      for (const block of doc.blocks) {
+        const text = block.type === 'paragraph' ? block.text
+          : block.type === 'list' ? block.items.join('\n')
+          : block.type === 'table' ? [block.headers, ...block.rows].flat().join('\n') : ''
+        for (const match of text.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+          const href = match[1].split('#')[0]
+          if (!href || /^(?:https?:|mailto:)/.test(href)) continue
+          const target = posix.resolve('/', posix.dirname(doc.id), href).slice(1)
+            .replace(/\.mdx?$/, '').replace(/\/$/, '')
+          expect(Object.hasOwn(documents, target), `${doc.id} -> ${href}`).toBe(true)
+        }
       }
     }
   })

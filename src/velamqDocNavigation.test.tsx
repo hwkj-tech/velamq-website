@@ -7,23 +7,24 @@ import { getVelaMQDocs } from './velamqDocVersions'
 afterEach(() => { cleanup(); window.location.hash = ''; localStorage.clear() })
 
 describe('VelaMQ versioned navigation', () => {
-  it('opens the preview by default and restores a versioned article after reload and history navigation', () => {
+  it('opens the complete manual by default and restores a versioned article after reload and history navigation', () => {
     window.history.replaceState(null, '', '#docs')
-    const preview = getVelaMQDocs('zh')
+    const latest = getVelaMQDocs('zh')
     render(<App />)
-    expect(screen.getByRole('heading', { name: preview.documents['release-notes'].title })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: preview.documents.outbox.title, exact: true }))
+    expect(screen.getByRole('heading', { name: latest.documents['release-notes'].title })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '展开 规则引擎' }))
+    fireEvent.click(screen.getByRole('button', { name: latest.documents.outbox.title, exact: true }))
     expect(window.location.hash).toBe('#docs/velamq/v0.0.3/outbox')
     cleanup()
     render(<App />)
-    expect(screen.getByRole('heading', { name: preview.documents.outbox.title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: latest.documents.outbox.title })).toBeInTheDocument()
     window.history.replaceState(null, '', '#docs/velamq/install/linux')
     fireEvent.popState(window)
-    expect(screen.getByRole('button', { name: '版本: v0.0.2' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '版本: v0.0.3' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Linux 安装与服务管理' })).toBeInTheDocument()
   })
 
-  it('keeps a shared Chinese preview link readable with an English preference', () => {
+  it('keeps a shared Chinese 0.0.3 link readable with an English preference', () => {
     localStorage.setItem('hannet-locale', 'en')
     window.history.replaceState(null, '', '#docs/velamq/v0.0.3/performance-recovery')
     render(<App />)
@@ -31,6 +32,21 @@ describe('VelaMQ versioned navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: '语言: 中文' }))
     fireEvent.click(screen.getByRole('option', { name: 'English' }))
     expect(screen.getByRole('button', { name: 'Version: v0.0.1' })).toBeInTheDocument()
+  })
+
+  it('finds inherited topics inside 0.0.3 and keeps version-specific package links after switching', () => {
+    window.history.replaceState(null, '', '#docs')
+    render(<App />)
+    const search = screen.getByRole('searchbox')
+    fireEvent.change(search, { target: { value: '安装包下载' } })
+    fireEvent.click(screen.getByRole('option', { name: /安装包下载/ }))
+    expect(window.location.hash).toBe('#docs/velamq/v0.0.3/install/package')
+    const file = 'velamqd-0.0.3-windows-x86_64.zip'
+    expect(screen.getByRole('link', { name: file })).toHaveAttribute('href', `https://velamq.obs.cn-east-3.myhuaweicloud.com/${file}`)
+    fireEvent.click(screen.getByRole('button', { name: '版本: v0.0.3' }))
+    fireEvent.click(screen.getByRole('option', { name: /v0.0.2/ }))
+    expect(window.location.hash).toBe('#docs/velamq/v0.0.2/install/package')
+    expect(screen.getByRole('link', { name: 'velamqd-0.0.2-windows-x86_64.zip' })).toBeInTheDocument()
   })
 
   it('switches real content and search scope when choosing a version', () => {

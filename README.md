@@ -1,6 +1,6 @@
 # 翰网科技官网
 
-南京翰网科技有限公司官方网站。页面以“翰网科技”为公司主品牌，展示 `VelaMQ` 和 `VelaMQ Bench` 两条产品线。项目使用 React、TypeScript 和 Vite 构建，并内置 GitHub Pages 自动部署 workflow。
+南京翰网科技有限公司官方网站。页面以“翰网科技”为公司主品牌，展示 `VelaMQ`、`VelaMQ Bench` 和 `VelaEdge`。项目使用 React、TypeScript 和 Vite 构建，并内置 GitHub Pages 自动部署 workflow。
 
 ## 本地开发
 
@@ -35,6 +35,10 @@ npm run build
 [VelaMQ Bench 0.4.0 手册](https://www.velamq.com/#docs/velamq-bench/v0.4.0/overview) 使用 `content/velamq-bench/zh/` 和 `content/velamq-bench/en/` 的同名 Markdown 文件。按协议和任务安排目录，保留旧的 overview、scenarios 和 reports 链接。增删章节时请同步修改 `scripts/build-velamq-bench-docs.mjs` 的导航。更新截图时，请核对结果页内的实测数字。
 
 `public/velamq-bench/api.md` 是 Bench 项目 `docs/api.md` 的下载副本。更新接口时，请同步下载副本和中英文 API 指南。执行 `npm run docs:generate` 生成 `src/velamqBenchDocs.generated.ts`，再用上方的验证命令检查。
+
+## VelaEdge 文档
+
+[VelaEdge v0.1.0 开发版手册](https://www.velamq.com/#docs/velaedge/v0.1.0/overview) 使用 `content/velaedge/zh/` 和 `content/velaedge/en/` 下同名的 Markdown 文件，截图放在 `public/velaedge/`。新增章节时同步更新 `scripts/build-velaedge-docs.mjs` 的文章列表和 `src/velaedgeDocs.ts` 的分组；运行 `npm run docs:generate` 后提交生成的 `src/velaedgeDocs.generated.ts`。更新开发快照时同步核对源码链接、启动参数和协议能力表。
 
 ## GitHub Pages 自动部署
 

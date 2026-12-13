@@ -103,8 +103,8 @@ export const translations = {
         name: 'VelaEdge',
         label: '云边协同产品 · 开发中',
         summary: '云边协同设备智能平台',
-        text: '以 Rust 构建设备协议采集、边缘计算、离线存储和云端配置治理，并通过受治理的 AI 辅助提升设备接入与运维效率。',
-        tags: ['协议采集', '边云协同', 'AI 辅助'],
+        text: '在 Cloud 批量配置点位、编排采集流程，用独立的 Runtime 采集和处理数据，再通过 MQTT 上报到 VelaMQ。监控大屏支持快照回看和离线故障演练。',
+        tags: ['工业协议', '可视化编排', '链路诊断'],
       },
     ],
     capabilities: [
@@ -610,8 +610,8 @@ export const translations = {
         name: 'VelaEdge',
         label: 'Cloud-edge product · In development',
         summary: 'Cloud-edge device intelligence platform',
-        text: 'Uses Rust for protocol collection, edge computation, offline storage and cloud configuration governance, with governed AI assistance for device onboarding and operations.',
-        tags: ['Protocol collection', 'Cloud-edge sync', 'AI assistance'],
+        text: 'Configure points in batches and build flows in Cloud. A standalone Runtime collects, processes and publishes data to VelaMQ over MQTT. Review snapshots or simulate faults on the monitoring wall.',
+        tags: ['Industrial protocols', 'Visual flows', 'Diagnostics'],
       },
     ],
     capabilities: [

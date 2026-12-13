@@ -928,17 +928,19 @@ function App() {
                   {selectedProduct.tags.map((tag) => (
                     <span key={tag}>{tag}</span>
                   ))}
-                  {selectedProduct.id === 'velamq-bench' && (
+                  {(selectedProduct.id === 'velamq-bench' || selectedProduct.id === 'velaedge') && (
                     <a
                       className="docs-inline-link"
-                      href={docsHash(selectedProduct.id, benchDocs[locale].versions[0].id, benchDocs[locale].defaultDocumentId)}
+                      href={docsHash(selectedProduct.id, docsCatalogs[selectedProduct.id].versions[0].id, docsCatalogs[selectedProduct.id].defaultDocumentId)}
                       onClick={(event) => {
                         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
                         event.preventDefault()
                         selectDocsProduct(selectedProduct.id)
                       }}
                     >
-                      {locale === 'zh' ? '查看压测手册' : 'Open Bench manual'}
+                      {selectedProduct.id === 'velaedge'
+                        ? (locale === 'zh' ? '查看 VelaEdge 手册' : 'Open VelaEdge manual')
+                        : (locale === 'zh' ? '查看压测手册' : 'Open Bench manual')}
                     </a>
                   )}
                 </div>
@@ -1133,7 +1135,7 @@ function App() {
                 {docsCatalog.title}
               </h2>
 
-              {activeDocsProduct === 'velamq-bench' && (
+              {(activeDocsProduct === 'velamq-bench' || activeDocsProduct === 'velaedge') && (
                 <select
                   aria-label={docsCatalog.sidebarLabel}
                   className="bench-topic-picker"

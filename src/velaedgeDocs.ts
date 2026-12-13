@@ -34,9 +34,9 @@ export const createVelaEdgeDocsCatalog = (locale: Locale): VelaMQDocsCatalog => 
       },
     ],
     groups: [
-      group(isZh ? '快速了解' : 'Get started', ['overview', 'quickstart', 'architecture', 'capabilities']),
-      group(isZh ? '采集与上报' : 'Collection and delivery', ['point-sets', 'flows']),
-      group(isZh ? '监控与排障' : 'Monitoring and diagnostics', ['monitoring', 'runtime']),
+      group(isZh ? '快速了解' : 'Get started', ['overview', 'quickstart', 'lab', 'architecture', 'capabilities']),
+      group(isZh ? '采集与上报' : 'Collection and delivery', ['point-sets', 'flows', 'enrollment']),
+      group(isZh ? '监控与排障' : 'Monitoring and diagnostics', ['monitoring', 'runtime', 'troubleshooting']),
     ],
     documents,
   }

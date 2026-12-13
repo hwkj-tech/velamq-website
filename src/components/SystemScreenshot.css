@@ -1,0 +1,145 @@
+.edge-showcase {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.system-shot {
+  position: relative;
+  margin: 22px 0 8px;
+  min-width: 0;
+}
+
+.edge-showcase .system-shot {
+  margin: 0;
+}
+
+.system-shot__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: zoom-in;
+  border: 1px solid rgba(148, 255, 229, 0.2);
+  border-radius: 10px;
+  background: #08121d;
+}
+
+.system-shot__open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.system-shot__open:hover,
+.system-shot__open:focus-visible {
+  border-color: #74f7d2;
+}
+
+.system-shot__open img {
+  width: 100%;
+  border-radius: inherit;
+}
+
+.system-shot figcaption,
+.system-shot figcaption span,
+.system-shot__toolbar,
+.system-shot__toolbar button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.system-shot figcaption {
+  margin-top: 10px;
+  justify-content: space-between;
+  color: #adc6c1;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.system-shot figcaption span {
+  flex: none;
+  color: #74f7d2;
+}
+
+body:has(.system-shot__viewer[open]) {
+  overflow: hidden;
+}
+
+.system-shot__viewer {
+  width: 96vw;
+  height: 94dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid #335052;
+  border-radius: 12px;
+  background: #07111b;
+  color: #e4f7f2;
+}
+
+.system-shot__viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.system-shot__viewer::backdrop {
+  background: rgba(0, 8, 10, 0.88);
+}
+
+.system-shot__toolbar {
+  padding: 12px 14px;
+  border-bottom: 1px solid #23353d;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.system-shot__toolbar span {
+  flex: 1;
+}
+
+.system-shot__toolbar button {
+  flex: none;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #335052;
+  border-radius: 6px;
+  color: #74f7d2;
+  background: transparent;
+  cursor: pointer;
+}
+
+.system-shot__toolbar button:hover {
+  background: #103134;
+}
+
+.system-shot__viewport {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.system-shot__viewport img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.system-shot__viewport img.is-original {
+  width: auto;
+  height: auto;
+  max-width: none;
+  margin: auto;
+}
+
+@media (max-width: 640px) {
+  .system-shot__toolbar {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    font-size: 13px;
+  }
+
+  .system-shot__toolbar span {
+    flex-basis: 100%;
+  }
+}

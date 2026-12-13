@@ -11,12 +11,20 @@ Follow [Point sets and offline preview](point-sets.md) to save the `pump-pressur
 3. Under Bind points, select Bind for `pump-pressure` and confirm that it is bound. Only point sets from the same project and protocol appear. Within a product, a point set can belong to only one connection.
 4. Open Collection flows. Check the polling interval in milliseconds under Flow settings.
 
+![Connection workspace · pump-pressure is bound with seven points and a 1000 ms interval](velaedge/ve-bind-en.png)
+
+If the new connection defaults to Modbus TCP, this RTU set will not appear. Select Modbus RTU under Parameters → Edit parameters, save and reopen Bind points. The serial settings in the screenshot are examples, not detected device settings.
+
 ## Wire the flow and configure the output
 
 1. Drag the output port of each pressure point to the input of the same Merge points node. Alternatively, click an output port and then the target input port.
 2. Connect Merge points to MQTT output 1. Check the arrow direction and keep a unique output field name for each of the seven points.
 3. Edit the MQTT output node. Set MQTT Topic to `factory/{edge_id}/{device_id}/readable`. Select Payload only (configured fields) and turn off Include timestamp and Include quality. This example uses QoS 1.
 4. If the toolbar shows unconnected items, click the count to open Topology check. Select an issue to locate a missing connection or a cycle. After correcting the flow, check that the toolbar reads Valid. For a large graph, use Auto layout and Fit to canvas to inspect the full path.
+
+![Collection flow · Select MQTT output 1 to check its input, topic, QoS and the fields in the bottom-right JSON preview](velaedge/ve-flow-en.png)
+
+**Before saving**, look for 9 nodes and 8 connections at the bottom, 7 inputs at Merge points, and `pressure_01` through `pressure_07` in the JSON preview. If only six fields appear, find the missing Point ID on the left and follow its line to Merge points. A valid topology does not verify the serial connection.
 
 Each MQTT output can have a different topic and JSON format. All outputs in a flow share the QoS setting. Choose Envelope (includes runtime metadata) if consumers need the edge ID and configuration version.
 
@@ -33,6 +41,8 @@ Flow topics expand `{edge_id}`, `{device_id}` and `{config_id}`. In this version
 Return to Product settings, select Save and sync, then check Version history. If the console says “Saved. Configuration incomplete.”, complete the missing settings first. Starting a sync does not confirm that Runtime has loaded the new version.
 
 ## Connect to VelaMQ
+
+[Verify the published product version](enrollment.md) before registering the edge.
 
 1. In Edge nodes → Add edge, select the product, generate an access token and store the one-time token securely. For an existing test edge, check its product binding instead.
 2. Open MQTT settings on the target edge row. Match Connection name to the sink ID referenced by the flow, for example `velamq-main`. The client ID is the edge ID.

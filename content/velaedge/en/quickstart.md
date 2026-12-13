@@ -15,6 +15,10 @@ cargo run --locked -p cloud-api
 
 Open `http://127.0.0.1:8080/` locally. If Monitoring wall is missing, check that the source revision, running Cloud process and served `web/console/dist` assets match.
 
+![Cloud Dashboard · Monitoring and resources on the left, three connections in the center and host utilization on the right](velaedge/ve-cloud-en.png)
+
+Runtime is running in this screenshot. A seeded edge in the demo Cloud alone does not prove a device is connected. To reproduce the live pipeline, use the [local lab](lab.md) with a separate database and simulator.
+
 ## Try it without hardware
 
 1. Open Monitoring wall → Fault lab and select MQTT down. The protocol stays connected, but MQTT shows `0 / 1`. Compare Draining with Recovered.

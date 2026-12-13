@@ -36,6 +36,7 @@ import './App.css'
 import { ArchitectureVisual } from './components/ArchitectureVisual'
 import { BrandMark } from './components/BrandMark'
 import { ClusterDiagram } from './components/ClusterDiagram'
+import { SystemScreenshot } from './components/SystemScreenshot'
 import { HeroMotionField } from './components/HeroMotionField'
 import { SolutionScenarioVisual } from './components/SolutionScenarioVisual'
 import { VelaEdgeIcon } from './components/VelaEdgeIcon'
@@ -377,6 +378,16 @@ const renderDocsBlock = (
         </div>
       )
     case 'image':
+      if (docsCatalog.productName === 'VelaEdge') {
+        return (
+          <SystemScreenshot
+            key={block.src}
+            src={resolveStaticAsset(block.src)}
+            caption={block.alt}
+            locale={docsCatalog.locale}
+          />
+        )
+      }
       return (
         <figure className="docs-media" key={`${block.src}-${block.alt}`}>
           <img src={resolveStaticAsset(block.src)} alt={block.alt} loading="lazy" />
@@ -944,6 +955,22 @@ function App() {
                     </a>
                   )}
                 </div>
+                {selectedProduct.id === 'velaedge' && (
+                  <div className="edge-showcase">
+                    {[
+                      ['cloud', 'Cloud · 运行总览', 'Cloud · Dashboard'],
+                      ['flow', '采集编排 · JSON 输出', 'Collection flow · JSON output'],
+                      ['runtime', 'Runtime · 本机诊断', 'Runtime · Local diagnostics'],
+                    ].map(([id, zh, en]) => (
+                      <SystemScreenshot
+                        key={id}
+                        src={resolveStaticAsset(`velaedge/ve-${id}-${locale}.png`)}
+                        caption={locale === 'zh' ? zh : en}
+                        locale={locale}
+                      />
+                    ))}
+                  </div>
+                )}
               </article>
             </div>
 

@@ -20,6 +20,12 @@ Open Monitoring wall → Fault lab. The browser generates 61 simulated snapshots
 
 Select a stage or finding to see advice. Select Auto focus to restore automatic selection. Expand the wall with the upper-right control and press Esc to exit. The simulation never connects to a device, sends a command or replays real messages.
 
+## Reading a storage warning
+
+![Live view · edge-dev reports 100% collection success, nothing buffered or pending, and a disk warning](velaedge/ve-monitor-en.png)
+
+**Why is Buffered highlighted at zero?** This is the [local lab](lab.md), not a simulated disconnect. Select Buffered: disk usage is 99.2%, above the 90% warning threshold. MQTT is at `1 / 1` and the queue is empty. Check free disk space and retention before taking action on the broker.
+
 ## Review live snapshots
 
 Switch to Live and select a project and edge. Cloud checks for new reports every 5 seconds. Repeated polls of the same timestamp do not create duplicate frames. The first report shows markers; a trend needs a second report. Check the last report time if the edge goes offline or refresh fails.

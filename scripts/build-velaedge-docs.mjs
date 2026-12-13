@@ -3,7 +3,10 @@ import path from 'node:path'
 import { readManualDocument } from './read-velamq-document.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
-const chapters = ['overview', 'quickstart', 'architecture', 'capabilities', 'point-sets', 'flows', 'monitoring', 'runtime']
+const chapters = [
+  'overview', 'quickstart', 'lab', 'architecture', 'capabilities',
+  'point-sets', 'flows', 'enrollment', 'monitoring', 'runtime', 'troubleshooting',
+]
 
 function readChapters(locale) {
   return Object.fromEntries(chapters.map(id => {

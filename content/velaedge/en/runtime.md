@@ -4,6 +4,8 @@ Use the console on the edge host to distinguish device read failures from Cloud 
 
 ## Start the daemon
 
+**Trying this on one machine?** Use the start commands in the [simulator lab](lab.md) instead. The commands below assume a configured test environment. The initial demo device and broker addresses are not loopback addresses. Verify both destinations in Cloud before starting Runtime.
+
 Start the local Cloud demo as described in the [quickstart](quickstart.md). If Runtime is already running, open the address below instead of launching another process against the same RocksDB directory. Otherwise, open another terminal at the root of the VelaEdge source tree and run:
 
 ```bash
@@ -14,6 +16,8 @@ cargo run -p edge-runtime --bin edge-runtime -- --config configs/edge.sample.tom
 The first command validates startup settings and referenced credentials and certificate files, then exits. It does not test device connectivity. The second starts the sample daemon. Edge `edge-dev` connects to the local EdgeLink gateway at `127.0.0.1:18080`. The standalone `--allow-simulated` example runs one collection cycle and exits, so it cannot keep the diagnostics page open.
 
 On the Runtime host, open `http://127.0.0.1:19090/`. If the loopback port is busy, Runtime chooses a temporary port. Use the URL in the `Runtime health page started` log entry. The read-only console is embedded in Runtime and needs no separate web server. The diagnostic endpoints have no sign-in requirement. Keep the listener on loopback and off the public internet.
+
+![Runtime on the edge host · Check identity and EdgeLink at the top left, counters in the middle and the active version below](velaedge/ve-runtime-en.png)
 
 ## Verify the active configuration
 
@@ -34,6 +38,16 @@ On first startup, the page can open before the first configuration arrives, but 
 | Diagnostics | Refresh a snapshot of the endpoint responses to inspect HTTP status codes and bodies. |
 
 The other views refresh about every two seconds while visible. Pausing refresh does not stop collection. Switch languages at the top right or open `http://127.0.0.1:19090/?lang=en#mqtt` to go directly to MQTT transport in English.
+
+## Match protocol reads to MQTT delivery
+
+![Protocols · Find modbus-line-a in the connections table, then compare the connection and circuit breaker states](velaedge/ve-protocol-en.png)
+
+A closed circuit breaker allows requests through. It does not mean the connection is closed. Match the protocol and connection ID, then compare successful reads, timeouts and quality over two refreshes. If reads do not advance, check the active endpoint and task interval. The capability list below does not count connected devices.
+
+![MQTT transport · Follow velamq-main to its broker, client ID, last topic and publish results](velaedge/ve-mqtt-en.png)
+
+In the [local lab](lab.md), `modbus-line-a` reads the device and `velamq-main` publishes messages. The names do not need to match. Subscribe to the resolved last topic, not a template containing `{edge_id}`. If the two views disagree, [compare report times and queue counters](troubleshooting.md).
 
 ## Check probes and read-only endpoints
 

@@ -6,77 +6,123 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
     "overview": {
       "id": "overview",
       "title": "VelaEdge 产品概览",
-      "summary": "VelaEdge 用独立的 Runtime 在现场读取设备数据，在 Cloud 配置点位和采集规则，处理结果可经 MQTT 发往 VelaMQ。本文档对应 v0.1.0 开发版。",
+      "summary": "在 Cloud 配置测点和采集规则，独立 Runtime 在设备旁读取、计算并向 VelaMQ 发布消息。下面用一个泵站看清楚三个界面各管什么。点击截图可查看原图。",
       "sourcePath": "content/velaedge/zh/overview.md",
       "headings": [
         {
           "id": "overview-section-1",
           "level": 2,
-          "text": "选择你的起点"
+          "text": "从测点到 JSON"
         },
         {
           "id": "overview-section-2",
           "level": 2,
-          "text": "产品定位"
+          "text": "在边端确认实际运行结果"
         },
         {
           "id": "overview-section-3",
           "level": 2,
-          "text": "当前阶段"
+          "text": "选择你的下一步"
         },
         {
           "id": "overview-section-4",
           "level": 2,
-          "text": "与 VelaMQ 协同"
+          "text": "版本与环境"
         }
       ],
       "blocks": [
         {
+          "type": "image",
+          "alt": "Cloud 总览 · 1 台边端在线，协议通道、EdgeLink 和 MQTT 会话均为 1 / 1",
+          "src": "velaedge/ve-cloud-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "先看左侧「边缘数据链路」。协议通道连接设备，EdgeLink 负责云边配置与状态同步，MQTT 会话连接消息服务。三个数字都正常时，还要看新消息是否真的到达了订阅端。"
+        },
+        {
           "type": "heading",
           "id": "overview-section-1",
           "level": 2,
-          "text": "选择你的起点"
+          "text": "从测点到 JSON"
         },
         {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "**没有设备，先看效果**：[启动本机 Cloud](quickstart.md)，打开「监控大屏 → 故障演练」。采集成功率仍是 100% 时，为什么会有 45 条数据积压？在模拟泵站里可以看到是哪一段出了问题。",
-            "**手头有点表**：先[确认协议能力](capabilities.md)，再按[七个压力点的例子](point-sets.md)批量生成地址、检查重叠并预览 JSON。",
-            "**准备接入 VelaMQ**：[配置采集编排与 MQTT 输出](flows.md)，用订阅端核对实际主题和字段。",
-            "**正在排障**：在[监控大屏](monitoring.md)逐帧查看指标，再用[Runtime 本机诊断](runtime.md)区分采集、同步和消息投递问题。"
-          ]
+          "type": "paragraph",
+          "text": "假设要把七个压力读数发给一块业务看板。先按[七个压力点的例子](point-sets.md)把第一个解码值 `76.52` 换算成 `7.65 MPa`，再把相同处理复制到其余六个点。打开[采集编排](flows.md)，把七个输入汇入「多点合并」，右侧只保留一个 MQTT 输出。"
+        },
+        {
+          "type": "image",
+          "alt": "采集编排 · 左侧是七个寄存器地址，中间是汇合路径，右侧是主题、QoS 和 JSON 预览",
+          "src": "velaedge/ve-flow-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "在这张图中，`pressure_01` 到 `pressure_07` 都有输出字段，但值仍是 `null`。编排器只预览结构；想看带数值的消息，可以先试算，或在绑定测试设备后用独立客户端订阅。"
         },
         {
           "type": "heading",
           "id": "overview-section-2",
           "level": 2,
-          "text": "产品定位"
+          "text": "在边端确认实际运行结果"
         },
         {
           "type": "paragraph",
-          "text": "[Cloud 与 Runtime](architecture.md) 是两个进程。Cloud 管理项目、产品、版本和边端。Runtime 主动获取配置，在设备附近执行采集、计算、缓存和上报。VelaMQ 是单独部署的消息服务。"
+          "text": "下图是独立 Runtime 提供的本机页面，不在 Cloud 菜单里。这里运行的是另一套可以直接复现的 [Modbus TCP 双点实验](lab.md)：一次读取压力和运行状态，合成一条消息发往 `factory/edge-dev/pump-1/status`。"
+        },
+        {
+          "type": "image",
+          "alt": "Runtime 运行概览 · 在边端本机查看本轮点位、MQTT 确认、本地待发送和生效版本",
+          "src": "velaedge/ve-runtime-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "读这张图时，先对照左上角的边端 ID，再看本轮是否读到两个点。等一两个周期，确认 MQTT 已确认数增加、本地待发送没有持续增长。最后在订阅端检查 `values.pressure` 和 `values.running`，这一步才能证明业务方收到了数据。"
         },
         {
           "type": "heading",
           "id": "overview-section-3",
           "level": 2,
-          "text": "当前阶段"
+          "text": "选择你的下一步"
         },
         {
-          "type": "paragraph",
-          "text": "指南基于 [VelaEdge 开发快照 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863)。功能和接口仍在调整，协议目录不代表已完成全部现场设备的互操作验收。"
+          "type": "table",
+          "headers": [
+            "你要做什么",
+            "从哪里开始",
+            "完成标志"
+          ],
+          "rows": [
+            [
+              "没有设备，先看故障发生时会怎样",
+              "[启动 Cloud](quickstart.md) → [监控大屏与故障演练](monitoring.md)",
+              "能解释采集成功率为 100% 时为什么仍会积压 45 条消息。"
+            ],
+            [
+              "本机跑通读数、发布、订阅",
+              "[从 Modbus TCP 到 VelaMQ](lab.md)",
+              "收到含压力和运行状态的新消息，观察到运行状态翻转。"
+            ],
+            [
+              "接入一台测试设备",
+              "[确认协议能力](capabilities.md) → [登记边端](enrollment.md)",
+              "Cloud 的目标配置修订号与 Runtime 本机生效修订号一致。"
+            ],
+            [
+              "现场没有新数据",
+              "[Runtime 本机诊断](runtime.md) → [逐段排障](troubleshooting.md)",
+              "对比两次读数，定位采集、云边同步、发布或订阅环节。"
+            ]
+          ]
         },
         {
           "type": "heading",
           "id": "overview-section-4",
           "level": 2,
-          "text": "与 VelaMQ 协同"
+          "text": "版本与环境"
         },
         {
-          "type": "code",
-          "language": "text",
-          "code": "现场设备 → Runtime 协议解码与计算 → MQTT → VelaMQ → 订阅端或规则"
+          "type": "paragraph",
+          "text": "本手册对应 [VelaEdge v0.1.0 开发快照 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863)。截图取自本机演示环境，现场监控接入的是协议模拟器，故障演练使用内置模拟帧。资源占用和计数是截图时的读数，不是性能指标或现场设备验收结果。部署前请先了解 [Cloud、Runtime 和 VelaMQ 的连接方向](architecture.md)。"
         }
       ]
     },
@@ -123,6 +169,15 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           "text": "在本机浏览器打开 `http://127.0.0.1:8080/`。如果没有看到「监控大屏」，请确认当前源码提交、正在运行的 Cloud 进程及其加载的 `web/console/dist` 是否来自同一版本。"
         },
         {
+          "type": "image",
+          "alt": "Cloud Dashboard · 左侧是监控和资源管理入口，中间显示三段连接，右侧是资源用量",
+          "src": "velaedge/ve-cloud-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "图中已启动 Runtime。仅启动演示 Cloud 时，即使看到内置的边端记录，也不能据此判断设备在线。想复现图中的采集和上报，请按[本机实操](lab.md)使用独立测试库和模拟器。"
+        },
+        {
           "type": "heading",
           "id": "quickstart-section-2",
           "level": 2,
@@ -155,6 +210,236 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
             "启动并检查独立进程，见[Runtime 本机诊断](runtime.md)。",
             "部署前按[部署指南](https://github.com/hwkj-tech/velaedge/blob/04212753ea9e8a53acaf8ec2a438418c1ad33863/docs/deployment.md)配置鉴权、加密连接及持久化目录。"
           ]
+        }
+      ]
+    },
+    "lab": {
+      "id": "lab",
+      "title": "本机实操：从 Modbus TCP 到 VelaMQ",
+      "summary": "用仓库自带的泵站模拟器复现截图中的 `edge-dev`。独立 Runtime 读取压力和运行状态，通过 VelaMQ 发布一条状态消息，最后由另一个 MQTT 客户端接收验证。全程不需要串口或现场设备。",
+      "sourcePath": "content/velaedge/zh/lab.md",
+      "headings": [
+        {
+          "id": "lab-section-1",
+          "level": 2,
+          "text": "准备隔离环境"
+        },
+        {
+          "id": "lab-section-2",
+          "level": 2,
+          "text": "启动全新的 Cloud 和模拟器"
+        },
+        {
+          "id": "lab-section-3",
+          "level": 2,
+          "text": "先订阅状态主题"
+        },
+        {
+          "id": "lab-section-4",
+          "level": 2,
+          "text": "将两个连接指向回环地址并启动 Runtime"
+        },
+        {
+          "id": "lab-section-5",
+          "level": 2,
+          "text": "核对采集、发布和接收"
+        },
+        {
+          "id": "lab-section-6",
+          "level": 2,
+          "text": "定位问题与结束实验"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "lab-section-1",
+          "level": 2,
+          "text": "准备隔离环境"
+        },
+        {
+          "type": "paragraph",
+          "text": "本例使用 Cloud 的内置 demo，不需要新建产品或登记边端。它和[七个压力点的 Modbus RTU 编排](flows.md)是两套配置，请勿把那一章的点位集或 `/readable` 主题代入本例。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "对象",
+            "本次实验的配置"
+          ],
+          "rows": [
+            [
+              "边端 / 设备",
+              "`edge-dev` / `pump-1`"
+            ],
+            [
+              "协议连接",
+              "`modbus-line-a`，Modbus TCP，仅读取本机模拟器"
+            ],
+            [
+              "点位",
+              "`pressure`：保持寄存器 `40001`，单位 MPa；`running`：线圈 `00001`，布尔值"
+            ],
+            [
+              "采集编排",
+              "`pump_status`，周期 1000 ms，输出到 `velamq-main`"
+            ],
+            [
+              "MQTT 主题",
+              "`factory/edge-dev/pump-1/status`"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "按[快速入门](quickstart.md)准备 `0421275` 源码和编译工具，先不要启动常规示例。另需 Bash、`curl`、`jq` 和独立 MQTT 订阅客户端。准备一台仅在本机回环地址 `127.0.0.1:18992` 监听 MQTT/TCP 的独立测试 VelaMQ。这里假设测试监听允许匿名访问；关闭管理鉴权和匿名 MQTT 都只适用于隔离实验。请勿使用生产 Broker 或已有边端的数据库。"
+        },
+        {
+          "type": "paragraph",
+          "text": "打开四个 Bash 终端，均进入仓库根目录。确认 `18363`、`19363`、`15023` 和 `19090` 空闲。在终端 A 用默认 Cargo 输出目录编译 Runtime："
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "cargo build --locked -p edge-runtime --bin edge-runtime"
+        },
+        {
+          "type": "heading",
+          "id": "lab-section-2",
+          "level": 2,
+          "text": "启动全新的 Cloud 和模拟器"
+        },
+        {
+          "type": "paragraph",
+          "text": "**终端 A**：用临时 SQLite 库启动独立 Cloud。其 HTTP 端口是 `18363`，EdgeLink 网关端口是 `19363`。记下命令输出的临时目录，确认日志中两个监听地址均为 `127.0.0.1`。若启动失败或端口冲突，先停止实验，避免后面的请求误改其他服务。"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "(\n  set -eu\n  lab_cloud=$(mktemp -d)\n  echo \"$lab_cloud\"\n  EDGEOPS_HTTP_ADDR=127.0.0.1:18363 \\\n  EDGEOPS_GATEWAY_ADDR=127.0.0.1:19363 \\\n  EDGEOPS_BOOTSTRAP_MODE=demo \\\n  EDGEOPS_API_AUTH_MODE=disabled \\\n  EDGEOPS_CLOUD_DB=\"sqlite://$lab_cloud/cloud.sqlite?mode=rwc\" \\\n  cargo run --locked -p cloud-api\n)"
+        },
+        {
+          "type": "paragraph",
+          "text": "在 `http://127.0.0.1:18363/` 的「边端管理」中确认已有 `edge-dev`。demo 库带有初始运行指标，此时看到「健康」不代表本轮测试已经通过。"
+        },
+        {
+          "type": "paragraph",
+          "text": "**终端 B**：启动模拟器，保持进程运行。如果绑定失败，先排查端口占用。此时不要启动 Runtime，demo 的初始连接地址并非本机模拟器。"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "cargo run --locked -p edge-runtime --bin modbus-tcp-simulator -- \\\n  --bind 127.0.0.1:15023"
+        },
+        {
+          "type": "heading",
+          "id": "lab-section-3",
+          "level": 2,
+          "text": "先订阅状态主题"
+        },
+        {
+          "type": "paragraph",
+          "text": "**终端 C**：用与 Runtime 不同的 Client ID 连接同一台 VelaMQ。以下使用 `mosquitto_sub` 作为客户端，`-v` 打印主题和消息体，`-R` 跳过订阅时收到的保留消息。使用图形客户端时，填写同一个地址和完整主题即可。"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "mosquitto_sub -h 127.0.0.1 -p 18992 -i lab-observer \\\n  -t 'factory/edge-dev/pump-1/status' -v -R"
+        },
+        {
+          "type": "paragraph",
+          "text": "保持订阅，启动 Runtime 前应没有新消息。如果已经有数据，请先排除同主题的其他发布者。如果 VelaMQ 使用其他回环端口，同时改这里的 `-p` 和下一步的 `lab_broker` 端口，不要更换主机。"
+        },
+        {
+          "type": "heading",
+          "id": "lab-section-4",
+          "level": 2,
+          "text": "将两个连接指向回环地址并启动 Runtime"
+        },
+        {
+          "type": "paragraph",
+          "text": "**终端 D**：以下命令只适用于本次新建的 demo 库。先更新协议连接，再读出 MQTT 配置，只改 `broker` 字段后写回，保留输出 ID、Client ID 等配置。两个回读检查均输出 `true` 才会启动 Runtime。请整段执行，不要跳过检查单独运行最后一条命令。"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "(\n  set -euo pipefail\n  lab_edge=http://127.0.0.1:18363/api/edges/edge-dev\n  lab_broker=mqtt://127.0.0.1:18992\n  lab_runtime=$(mktemp -d)\n  echo \"$lab_runtime\"\n  lab_api() { curl --noproxy '*' -fsS -H 'Content-Type: application/json' \"$@\"; }\n\n  lab_api -X PUT \"$lab_edge/protocol-connections/modbus-line-a\" \\\n    -d '{\"protocolType\":\"ModbusTcp\",\"endpoint\":\"127.0.0.1:15023\"}' \\\n    -o /dev/null\n  lab_api \"$lab_edge/mqtt-uplink\" |\n    jq -e --arg broker \"$lab_broker\" '.broker = $broker' |\n    lab_api -X PUT \"$lab_edge/mqtt-uplink\" --data-binary @- -o /dev/null\n\n  lab_api \"$lab_edge/protocol-connections\" |\n    jq -e 'length == 1 and .[0].connectionId == \"modbus-line-a\"\n      and .[0].protocolType == \"ModbusTcp\"\n      and .[0].endpoint == \"127.0.0.1:15023\"'\n  lab_api \"$lab_edge/mqtt-uplink\" |\n    jq -e --arg broker \"$lab_broker\" \\\n      '.sinkId == \"velamq-main\" and .broker == $broker'\n\n  target/debug/edge-runtime --config configs/edge.sample.toml \\\n    --cloud-gateway-addr 127.0.0.1:19363 \\\n    --health-listen 127.0.0.1:19090 \\\n    --storage \"$lab_runtime/telemetry.jsonl\" \\\n    --runtime-db \"$lab_runtime/edge.rocksdb\" \\\n    --mqtt-uplink\n)"
+        },
+        {
+          "type": "paragraph",
+          "text": "Runtime 使用自己的临时 RocksDB 库，不会沿用旧的生效配置或待发队列。记下第二个临时目录和日志中 `Runtime health page started` 给出的本机地址。"
+        },
+        {
+          "type": "heading",
+          "id": "lab-section-5",
+          "level": 2,
+          "text": "核对采集、发布和接收"
+        },
+        {
+          "type": "paragraph",
+          "text": "打开 `http://127.0.0.1:19090/#mqtt`，如果日志中的端口不同，以日志为准。等几个采集周期，依次核对以下三处："
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "在「运行概览」查看采集数据。正常采集轮次中，「本轮点位」为 2，「本轮 MQTT 消息」为 1。两个点合并成一条消息，不是两个主题。",
+            "在「MQTT 传输」确认 `1 / 1` 在线，`velamq-main` 的 Broker 指向本机，发布成功数随刷新增加，「最近 Topic」与终端 C 订阅的主题一致。下图的累计次数会随运行时间变化。",
+            "回到终端 C，确认收到新的 `factory/edge-dev/pump-1/status` 消息。检查 JSON 的 `edge_id` 为 `edge-dev`、`device_id` 为 `pump-1`、`config_id` 为 `pump_status`，并在 `values` 中找到数值型 `pressure` 和布尔型 `running`。模拟器的运行线圈每 15 秒切换一次，不需要手动写入。"
+          ]
+        },
+        {
+          "type": "image",
+          "alt": "Runtime 的 MQTT 传输页：1 / 1 会话在线、发布成功次数和最近 Topic",
+          "src": "velaedge/ve-mqtt-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "下面是独立订阅端实际收到的一条消息。时间戳和配置版本以本次运行结果为准。"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "code": "{\n  \"config_id\": \"pump_status\",\n  \"config_version\": \"2026.06.26-003\",\n  \"device_id\": \"pump-1\",\n  \"edge_id\": \"edge-dev\",\n  \"quality\": { \"pressure\": \"good\", \"running\": \"good\" },\n  \"quality_code\": { \"pressure\": \"good\", \"running\": \"good\" },\n  \"ts\": \"2026-12-13T04:10:42.654698Z\",\n  \"values\": { \"pressure\": 0, \"running\": true }\n}"
+        },
+        {
+          "type": "paragraph",
+          "text": "这里的 `pressure: 0` 是收到的数值，并非缺少消息。模拟器的动态压力值位于其他寄存器，不能用这个零值或 `good` 质量标记证明现场压力已经校准。保持订阅至少 30 秒，对比不同 `ts` 的消息，观察 `running` 连续翻转两次，例如 `true → false → true`，即可确认持续收到新数据。"
+        },
+        {
+          "type": "heading",
+          "id": "lab-section-6",
+          "level": 2,
+          "text": "定位问题与结束实验"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "现象",
+            "下一步"
+          ],
+          "rows": [
+            [
+              "终端 D 报 HTTP 错误或打印 `false`",
+              "停在检查阶段。确认终端 A 使用的是新建 demo 库和 `18363` 端口，检查接口返回的连接 ID、协议与地址。"
+            ],
+            [
+              "EdgeLink 已连接，但采集不到点",
+              "在[Runtime 本机诊断](runtime.md)的「生效配置」核对 `127.0.0.1:15023`，再看「协议诊断」的成功次数和超时。"
+            ],
+            [
+              "能读点但 MQTT 显示 `0 / 1`",
+              "核对 VelaMQ 的实际监听端口、传输方式和认证要求，查看「最近错误」与本地积压。"
+            ],
+            [
+              "发布成功数增加，但终端 C 没消息",
+              "比较 Broker、完整主题和 Client ID。确认订阅端没有占用 Runtime 的 Client ID，并在订阅后等待新一轮数据。"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "结束时先在终端 D 按 `Ctrl+C` 停止 Runtime，再停止终端 C 的订阅、B 的模拟器和 A 的 Cloud。两个临时目录保留本次实验数据，复测时重新创建即可。"
         }
       ]
     },
@@ -548,6 +833,15 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           ]
         },
         {
+          "type": "image",
+          "alt": "连接工作区 · pump-pressure 已绑定，7 个点位，周期 1000 ms",
+          "src": "velaedge/ve-bind-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "新建连接如果默认显示 Modbus TCP，列表里不会出现这组 RTU 测点。先回「连接参数 → 修改参数」，选择 Modbus RTU 并保存，再回到「绑定点位」。图中串口参数是示例，不是设备探测结果。"
+        },
+        {
           "type": "heading",
           "id": "flows-section-2",
           "level": 2,
@@ -562,6 +856,15 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
             "编辑 MQTT 输出节点，将 MQTT Topic 设为 `factory/{edge_id}/{device_id}/readable`。选择「业务 JSON（仅编排字段）」，关闭「附加时间戳」和「附加质量信息」。本例使用 QoS 1。",
             "若工具栏显示「待连接」，点击提示打开「拓扑检查」，选择问题项定位缺少连线的节点或环路。修正后确认显示「拓扑有效」。节点较多时可用「自动布局」和「适应画布」检查整条路径。"
           ]
+        },
+        {
+          "type": "image",
+          "alt": "采集编排 · 选中 MQTT 输出 1，同时核对上游、主题、QoS 和右下角的 JSON 字段",
+          "src": "velaedge/ve-flow-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "**保存前按图核对**：左下角应为 9 个节点、8 条连线；中间「多点合并」应为 7 路输入；右侧 JSON 从 `pressure_01` 到 `pressure_07`。如果只出现六个字段，先按缺失的 Point ID 找对应蓝色节点，再从输出端口沿线查到合并节点。拓扑有效只能说明连线通过检查，不能证明串口连通。"
         },
         {
           "type": "paragraph",
@@ -609,6 +912,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           "text": "连接 VelaMQ"
         },
         {
+          "type": "paragraph",
+          "text": "先按[边端接入步骤](enrollment.md)确认产品有已发布版本，再登记边端。"
+        },
+        {
           "type": "list",
           "ordered": true,
           "items": [
@@ -643,6 +950,268 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         }
       ]
     },
+    "enrollment": {
+      "id": "enrollment",
+      "title": "项目、产品与边端接入",
+      "summary": "以泵站的七个压力点为例，在 Cloud 登记一个测试边端，再从 Runtime 核对它收到的配置。完成后，你应该能回答三个问题：边端属于哪个项目、应该运行哪个版本、现场实际加载了什么。",
+      "sourcePath": "content/velaedge/zh/enrollment.md",
+      "headings": [
+        {
+          "id": "enrollment-section-1",
+          "level": 2,
+          "text": "选定测试项目"
+        },
+        {
+          "id": "enrollment-section-2",
+          "level": 2,
+          "text": "绑定点位并核对产品版本"
+        },
+        {
+          "id": "enrollment-section-3",
+          "level": 2,
+          "text": "登记边端并保存接入凭据"
+        },
+        {
+          "id": "enrollment-section-4",
+          "level": 2,
+          "text": "使用新身份首次连接"
+        },
+        {
+          "id": "enrollment-section-5",
+          "level": 2,
+          "text": "只读验收：连接、配置与采集"
+        },
+        {
+          "id": "enrollment-section-6",
+          "level": 2,
+          "text": "常见问题"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "enrollment-section-1",
+          "level": 2,
+          "text": "选定测试项目"
+        },
+        {
+          "type": "paragraph",
+          "text": "按[本机快速入门](quickstart.md)启动 Cloud。若已保存 `pump-pressure`，在「点位管理」查看它的所属项目，后续直接复用。若从零开始："
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "打开「资源管理 → 项目管理 → 新建项目」，将项目名称填为 `pump-lab`，环境填为 `test`，补充负责人和说明后保存。",
+            "回到列表，记录系统分配的项目 ID。按[点位集与离线试算](point-sets.md)在该项目创建并保存七个只读压力点。",
+            "在「点位管理」核对点位集 ID 为 `pump-pressure`、协议为 Modbus RTU、点位数为 7。只应用到草稿而未保存的点位集不能供产品绑定。"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "项目决定哪些点位集可供产品复用。边端的「站点/分组」只用于标识位置，填入相同的站点名称不会让另一个项目的点位集出现在这里。"
+        },
+        {
+          "type": "heading",
+          "id": "enrollment-section-2",
+          "level": 2,
+          "text": "绑定点位并核对产品版本"
+        },
+        {
+          "type": "paragraph",
+          "text": "已完成[采集编排](flows.md)的读者可以直接查看版本记录。新建时请使用独立测试产品，避免保存时影响其他已绑定的边端。"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "在「产品管理 → 新建产品」选择上一步的项目，将产品名称填为 `pump-reader`，核对产品类型和产品版本。",
+            "进入「协议连接 → 管理」，确认连接使用 Modbus RTU。在「绑定点位」中绑定 `pump-pressure`，确认显示「已绑定」。同一产品内，一个点位集只能绑定一个连接。",
+            "按[七点合并与 JSON 输出](flows.md)完成「采集编排」，回到产品配置点击「保存并同步」。若提示「已保存，配置待完善」，先补齐配置，不要直接注册边端。",
+            "打开「版本记录」，按创建时间查看记录。展开要使用的「已发布」版本，确认「点位集 ID」里有 `pump-pressure`，协议连接和采集编排数量均不为零。本例不需要指令编排。"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "**登记前记下已发布的版本号。** 最新保存的记录可能仍是草稿。新增边端使用产品的已发布版本；若只有草稿，Cloud 无法为新边端生成运行配置。"
+        },
+        {
+          "type": "heading",
+          "id": "enrollment-section-3",
+          "level": 2,
+          "text": "登记边端并保存接入凭据"
+        },
+        {
+          "type": "paragraph",
+          "text": "在「边端管理」按 Edge ID 找到目标行。下图的 `edge-dev` 是示例边端。已有测试实例时，直接核对项目、关联产品及其版本，不必重新登记或重置令牌。"
+        },
+        {
+          "type": "image",
+          "alt": "边端管理列表：按 Edge ID 定位 edge-dev，核对项目、关联产品、Runtime 和状态",
+          "src": "velaedge/ve-edges-zh.png"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "点击「新增边端」，填写边端名称「泵站测试网关」和站点/分组 `lab-a`。",
+            "在「关联产品」下拉框同时核对项目、产品和版本，例如 `pump-lab / pump-reader` 及刚才记录的版本。点击「生成接入 token」。",
+            "在「边端接入信息」中分别保存 Edge ID 和接入 Token。新 ID 由 Cloud 分配，格式如 `edge-draft-2`。边端名称、站点和 `edge-dev` 都不能替代本次分配的 ID。",
+            "关闭弹窗后用新 ID 搜索，确认列表中项目和产品正确。此时「未上报」表示 Cloud 已登记但尚未收到 Runtime 上报。"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "接入 Token 在创建或重新生成时显示，Cloud 不保存明文。请存入密钥管理工具，勿把接入命令或弹窗截图发到工单。重新生成会使旧令牌失效；不要用它测试共享边端是否在线。"
+        },
+        {
+          "type": "heading",
+          "id": "enrollment-section-4",
+          "level": 2,
+          "text": "使用新身份首次连接"
+        },
+        {
+          "type": "paragraph",
+          "text": "以下仅用于 Cloud 和 Runtime 同机的隔离测试环境。跨主机部署请按[部署指南](https://github.com/hwkj-tech/velaedge/blob/04212753ea9e8a53acaf8ec2a438418c1ad33863/docs/deployment.md)配置网关地址和双向 TLS。"
+        },
+        {
+          "type": "paragraph",
+          "text": "在源码根目录将 `configs/edge.sample.toml` 复制为 `configs/edge.local.toml`。保留原有各节，按下表修改或添加字段。示例假设新 ID 为 `edge-draft-2`，请换成自己的值。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "配置节",
+            "字段",
+            "示例或核对方法"
+          ],
+          "rows": [
+            [
+              "`[runtime]`",
+              "`edge_id`",
+              "`\"edge-draft-2\"`，必须与令牌对应。"
+            ],
+            [
+              "`[runtime]`",
+              "`runtime_id`、`device_id`",
+              "为进程指定可辨识的 ID，如 `\"runtime-lab-a\"`；设备 ID 按测试设备填写。"
+            ],
+            [
+              "`[runtime]`",
+              "`database_path`、`storage_path`",
+              "分别使用独立路径，如 `\"../data/lab-a.rocksdb\"` 和 `\"../data/lab-a.jsonl\"`。"
+            ],
+            [
+              "`[cloud]`",
+              "`gateway_address`、`daemon`",
+              "本机示例为 `\"127.0.0.1:18080\"` 和 `true`，不要填控制台或 MQTT 端口。"
+            ],
+            [
+              "`[cloud]`",
+              "`access_token_env`",
+              "在 `[cloud.tls]` 之前添加 `access_token_env = \"EDGEOPS_EDGE_TOKEN\"`。这里填写变量名，不是令牌值。"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "通过进程环境提供 `EDGEOPS_EDGE_TOKEN`，值为该边端的接入令牌。若在本机用 Bash 交互测试，可在同一终端执行以下命令，在提示符后粘贴令牌，输入不会回显："
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "read -r -s -p \"Edge token: \" EDGEOPS_EDGE_TOKEN\necho\nexport EDGEOPS_EDGE_TOKEN\ncargo run -p edge-runtime --bin edge-runtime -- --config configs/edge.local.toml --check-config"
+        },
+        {
+          "type": "paragraph",
+          "text": "检查成功只说明本机启动配置可用，不代表 Cloud 已接受令牌。检查通过后，在同一终端启动常驻进程："
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "cargo run -p edge-runtime --bin edge-runtime -- --config configs/edge.local.toml"
+        },
+        {
+          "type": "heading",
+          "id": "enrollment-section-5",
+          "level": 2,
+          "text": "只读验收：连接、配置与采集"
+        },
+        {
+          "type": "paragraph",
+          "text": "**核对两组编号**：用产品的「版本记录」核对边端绑定的是哪个产品版本；再用边端「配置同步」里的目标修订号核对 Runtime「生效配置」。例如，图中 `edge-dev` 使用产品版本 `v1.4.3`，本机测试时修改了连接地址，实际生效的配置修订号为 `2026.06.26-003`。两种编号不要求相同。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "检查位置",
+            "通过标准",
+            "能证明什么"
+          ],
+          "rows": [
+            [
+              "Cloud → 边端管理 → 目标行的「监控」",
+              "Runtime ID 与本次启动一致，最近心跳持续更新。",
+              "正在上报的是目标进程，而非历史记录。"
+            ],
+            [
+              "Runtime → 运行概览",
+              "在启动日志给出的本机地址（默认 `http://127.0.0.1:19090/`）看到 EdgeLink 已连接。",
+              "当前云边连接已建立。"
+            ],
+            [
+              "Cloud → 边端管理 → 监控 → 配置同步，Runtime → 生效配置",
+              "对照同一 Edge ID 的版本，在「脱敏配置 JSON」中查找 `pressure_01` 到 `pressure_07`。",
+              "这台 Runtime 实际加载了预期的七个点。"
+            ],
+            [
+              "Runtime → 协议诊断",
+              "接入测试设备后，目标连接的采集成功数持续增加，数据质量正常。",
+              "设备读取也已验证；没有设备时应将此项标为未验证。"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "这几项都不需要下发设备指令。要验证 VelaMQ 收到的消息，请继续[订阅并核对业务 JSON](flows.md)。交互测试结束并停止进程后，在原终端执行 `unset EDGEOPS_EDGE_TOKEN` 清除该环境变量。"
+        },
+        {
+          "type": "heading",
+          "id": "enrollment-section-6",
+          "level": 2,
+          "text": "常见问题"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "现象",
+            "先排查什么"
+          ],
+          "rows": [
+            [
+              "绑定列表找不到 `pump-pressure`",
+              "核对点位集是否已保存、所属项目和协议是否与连接一致，再查是否已绑定到本产品的另一连接。"
+            ],
+            [
+              "注册提示 `product has no published version`",
+              "返回产品「版本记录」，检查是否只有草稿。补齐连接、点位和编排后保存并同步，再核对发布状态。"
+            ],
+            [
+              "本地检查提示缺少环境变量",
+              "在实际启动 Runtime 的终端或服务环境中注入变量。另一个终端中设置的值不会自动传入。"
+            ],
+            [
+              "网关提示 `invalid or missing edge access token`",
+              "逐项核对 Edge ID、对应令牌及是否重新生成过。Cloud 管理令牌和 MQTT 密码都不能用于 EdgeLink。"
+            ],
+            [
+              "页面能打开，但仍显示旧点位",
+              "Runtime 断开时可沿用本地配置。先确认 EdgeLink、心跳与目标 ID，再对照[本机诊断](runtime.md)中的 `/api/config`。首次启动尚无生效配置时该接口返回 404。"
+            ]
+          ]
+        }
+      ]
+    },
     "monitoring": {
       "id": "monitoring",
       "title": "监控大屏与故障演练",
@@ -661,6 +1230,11 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         },
         {
           "id": "monitoring-section-3",
+          "level": 2,
+          "text": "读懂磁盘空间提醒"
+        },
+        {
+          "id": "monitoring-section-4",
           "level": 2,
           "text": "回看现场快照"
         }
@@ -724,6 +1298,21 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           "type": "heading",
           "id": "monitoring-section-3",
           "level": 2,
+          "text": "读懂磁盘空间提醒"
+        },
+        {
+          "type": "image",
+          "alt": "现场监控 · edge-dev 的采集成功率为 100%，缓存与待上传均为 0，但磁盘占用触发了提示",
+          "src": "velaedge/ve-monitor-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "**缓存为零，为什么还是黄色？** 这张图来自[本机实操](lab.md)，不是上面的断连演练。选中「缓存记录」，下方提示磁盘使用率为 99.2%，超过了 90% 的提醒阈值。此时 MQTT 是 `1 / 1`，队列没有积压。先检查磁盘剩余空间和数据保留策略，不要仅凭黄色提示重启 Broker。"
+        },
+        {
+          "type": "heading",
+          "id": "monitoring-section-4",
+          "level": 2,
           "text": "回看现场快照"
         },
         {
@@ -764,10 +1353,15 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         {
           "id": "runtime-section-4",
           "level": 2,
-          "text": "检查探针与只读接口"
+          "text": "对照协议诊断和 MQTT 传输"
         },
         {
           "id": "runtime-section-5",
+          "level": 2,
+          "text": "检查探针与只读接口"
+        },
+        {
+          "id": "runtime-section-6",
           "level": 2,
           "text": "采集正常但 VelaMQ 收不到消息"
         }
@@ -778,6 +1372,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           "id": "runtime-section-1",
           "level": 2,
           "text": "启动常驻进程"
+        },
+        {
+          "type": "paragraph",
+          "text": "**只想在本机体验？** 直接使用[模拟器实操](lab.md)中的启动命令。以下命令用于接入已经配置好的测试环境，内置 demo 的初始设备和 Broker 地址并非回环地址。启动前在 Cloud 核实两个目标均是可访问的测试服务。"
         },
         {
           "type": "paragraph",
@@ -795,6 +1393,11 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         {
           "type": "paragraph",
           "text": "在运行 Runtime 的主机上打开 `http://127.0.0.1:19090/`。若回环端口已被占用，进程会改用临时端口，请以启动日志中 `Runtime health page started` 的 URL 为准。这个只读页面内嵌在 Runtime 中，无需另起前端服务。诊断接口没有独立登录验证，请保留回环监听，不要直接暴露到公网。"
+        },
+        {
+          "type": "image",
+          "alt": "Runtime 本机页面 · 左上核对边端身份和 EdgeLink，中间查看采集与投递，下面核对生效版本",
+          "src": "velaedge/ve-runtime-zh.png"
         },
         {
           "type": "heading",
@@ -857,6 +1460,30 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           "type": "heading",
           "id": "runtime-section-4",
           "level": 2,
+          "text": "对照协议诊断和 MQTT 传输"
+        },
+        {
+          "type": "image",
+          "alt": "协议诊断 · 在上方连接表中找到 modbus-line-a，区分连接状态和熔断器状态",
+          "src": "velaedge/ve-protocol-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "「已闭合」对应熔断器正常放行，不是连接关闭。先核对协议和连接 ID，再对比两次刷新后的采集成功数、超时和数据质量。若成功数未增加，回到生效配置核对连接地址和任务周期。不要用下方支持的协议数量判断现场是否接入。"
+        },
+        {
+          "type": "image",
+          "alt": "MQTT 传输 · 沿着 velamq-main 核对 Broker、Client ID、最近 Topic 和发布结果",
+          "src": "velaedge/ve-mqtt-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "[本机实操](lab.md)里，`modbus-line-a` 是读取设备的连接，`velamq-main` 是发布消息的输出。两者名称无需相同。订阅时复制「最近 Topic」的具体值，不要复制包含 `{edge_id}` 的模板。若两端结论不一致，按[故障定位](troubleshooting.md)同时检查上报时间和队列。"
+        },
+        {
+          "type": "heading",
+          "id": "runtime-section-5",
+          "level": 2,
           "text": "检查探针与只读接口"
         },
         {
@@ -894,7 +1521,7 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         },
         {
           "type": "heading",
-          "id": "runtime-section-5",
+          "id": "runtime-section-6",
           "level": 2,
           "text": "采集正常但 VelaMQ 收不到消息"
         },
@@ -916,83 +1543,359 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           "text": "积压消息保留原路由。更换输出 ID、Broker 地址或 Client ID 前，先确认旧队列已排空，否则旧消息可能阻塞后续投递。[监控大屏](monitoring.md)的快照回看和故障演练不会触发真实消息补传。"
         }
       ]
+    },
+    "troubleshooting": {
+      "id": "troubleshooting",
+      "title": "从边端离线到消息未达：故障定位",
+      "summary": "Cloud 显示离线，现场却仍在采集？采集成功率是 100%，订阅端却没有新消息？对比同一边端的两次读数，找到数据在哪一步停止了。",
+      "sourcePath": "content/velaedge/zh/troubleshooting.md",
+      "headings": [
+        {
+          "id": "troubleshooting-section-1",
+          "level": 2,
+          "text": "先确认是哪台边端、哪次上报"
+        },
+        {
+          "id": "troubleshooting-section-2",
+          "level": 2,
+          "text": "在各自主机上检查服务"
+        },
+        {
+          "id": "troubleshooting-section-3",
+          "level": 2,
+          "text": "两次取样，找出停在哪一步"
+        },
+        {
+          "id": "troubleshooting-section-4",
+          "level": 2,
+          "text": "实例：已重连，为什么仍有积压"
+        },
+        {
+          "id": "troubleshooting-section-5",
+          "level": 2,
+          "text": "交接时保留什么"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "troubleshooting-section-1",
+          "level": 2,
+          "text": "先确认是哪台边端、哪次上报"
+        },
+        {
+          "type": "paragraph",
+          "text": "打开 Cloud「运维监控 → 运行状态」。如果有多台边端，先到「边端管理」，点击目标行的「监控」，确认右上角显示目标边端。全局的「最近上报」取所有可见边端中最新的时间，不能代表每一台。"
+        },
+        {
+          "type": "image",
+          "alt": "Cloud 运行状态：核对最近上报，再查看目标边端的 MQTT 传输、工业协议采集和运行事件",
+          "src": "velaedge/ve-status-zh.png"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "页面现象",
+            "如何判断",
+            "下一步"
+          ],
+          "rows": [
+            [
+              "尚未收到运行指标",
+              "当前范围内没有这台边端的快照。",
+              "核对项目和边端 ID，再查 Runtime 是否连上 EdgeLink 并完成首次上报。"
+            ],
+            [
+              "离线，协议和 MQTT 同时断开",
+              "Cloud 按快照时间计算心跳年龄。超过 30 秒（按整秒计）会将三者一并标为断开。",
+              "比对两台主机的时钟和 Runtime 本机状态，先别认定设备和 Broker 同时故障。"
+            ],
+            [
+              "最近上报持续更新，没有新数据",
+              "页面每 5 秒刷新一次。新快照能证明指标在上报，不能证明有新的有效读数。",
+              "在「工业协议采集」找到目标连接，再按下文对比采样、入队和发布计数。"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "troubleshooting-section-2",
+          "level": 2,
+          "text": "在各自主机上检查服务"
+        },
+        {
+          "type": "paragraph",
+          "text": "以下命令只发起 GET 请求。地址取自[本机示例](quickstart.md)；若使用容器，请在能访问对应服务回环地址的环境执行。先在 **Cloud 主机**运行："
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "curl -sS --max-time 3 -o /dev/null -w 'Cloud live: HTTP %{http_code}\\n' http://127.0.0.1:8080/health/live\ncurl -sS --max-time 3 -o /dev/null -w 'Cloud ready: HTTP %{http_code}\\n' http://127.0.0.1:8080/health/ready"
+        },
+        {
+          "type": "paragraph",
+          "text": "再在 **Runtime 主机**运行。若日志中的 `Runtime health page started` 显示其他端口，请同时替换下面和后续命令中的 `19090`。"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "curl -sS --max-time 3 -o /dev/null -w 'Runtime live: HTTP %{http_code}\\n' http://127.0.0.1:19090/healthz\ncurl -sS --max-time 3 -o /dev/null -w 'Runtime ready: HTTP %{http_code}\\n' http://127.0.0.1:19090/readyz"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "**连接失败或 HTTP 000**：没有取得 HTTP 响应。先按 curl 的错误核对进程、监听地址和端口。",
+            "**Cloud 存活 200、就绪 503**：查看 `/health/ready` 的响应体。如果 `checks.sqlite` 为 `unavailable`，先查 Cloud 存储日志。",
+            "**Runtime 存活 200、就绪 503**：在[本机诊断](runtime.md)查看生效配置。尚无配置，或健康状态为 `Critical`、`Offline`，都会返回 503。",
+            "**均为 200**：继续检查数据路径。降级的 Runtime 也可能就绪，探针并不测试订阅端。"
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "troubleshooting-section-3",
+          "level": 2,
+          "text": "两次取样，找出停在哪一步"
+        },
+        {
+          "type": "paragraph",
+          "text": "在 Runtime 主机用 `curl` 和 `jq` 执行下面的命令。等目标流程至少经过两个采集周期再执行一次。如果配置了窗口聚合或变化上报，还要等到窗口结束或满足上报条件。"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "curl -fsS --max-time 3 http://127.0.0.1:19090/api/health | jq '{\n  started_at, updated_at, health, mqtt_enabled,\n  version: .config_summary.version,\n  link: (.control_plane | {connected, last_success_at}),\n  cycle: .collection_activity.last_cycle_at,\n  samples: .collection_activity.samples_collected_total,\n  queued: .collection_activity.mqtt_messages_routed_total,\n  pending: .metrics.local_store.buffered_records,\n  oldest_s: .metrics.local_store.oldest_buffer_age_seconds,\n  generation: .mqtt.connection_generation,\n  sinks: [.mqtt.sinks[] | {\n    connected, sent: .publish_success_count, failed: .publish_failure_count\n  }]\n}'"
+        },
+        {
+          "type": "paragraph",
+          "text": "先确认 `started_at`、`version` 和 `generation` 未变。若进程重启、配置或 MQTT 连接组变化，重新取一组读数。`updated_at` 是诊断状态的更新时间，`cycle` 才是最近一次执行采集的时间。`null` 表示相应信息尚不可用，不能当作零。"
+        },
+        {
+          "type": "paragraph",
+          "text": "`samples`、`queued` 是整个进程累计采到的样本数和采集消息入队数；`pending` 是当前队列长度。多个流程共享这些计数时，在本机按协议连接和 MQTT 输出分别复核，不能把总量算到一个点位上。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "两次读数之间的变化",
+            "到哪里查"
+          ],
+          "rows": [
+            [
+              "`link.connected` 为 false，`cycle` 和 `samples` 仍向前推进",
+              "本机仍在采集。对照 `link.last_success_at` 与 Cloud 最近上报，检查 EdgeLink 网关地址和控制连接错误。"
+            ],
+            [
+              "`cycle` 没变",
+              "核对生效版本、流程是否启用及采集周期。若其他流程在运行，改看目标连接的采集次数。"
+            ],
+            [
+              "`samples` 在增，数值却不可信",
+              "查看「工业协议采集 → 数据质量」的最近质量码，比较 G（正常）、U（不确定）、B（异常）的增量。「沿用旧值」不是新读数；「解码失败」时核对[点位地址、类型和解码样本](point-sets.md)。"
+            ],
+            [
+              "`samples` 在增，`queued` 没变",
+              "先看 `mqtt_enabled` 和 `sinks` 是否有可用配置，再查[采集编排](flows.md)的输出连线、阈值和计算节点错误。"
+            ],
+            [
+              "`queued` 在增，`sent` 不动，`pending` 和 `oldest_s` 同时增加",
+              "消息已入队，最早的一条仍未发完。查看对应输出的会话、最后错误和 `failed` 增量。若刚改过连接，核对队首消息原来的输出是否仍可用。"
+            ],
+            [
+              "`sent` 在增，订阅端没有新消息",
+              "QoS 0 只计本地发送成功；QoS 1、2 需要 Broker 确认。两者均不证明订阅端收到。用独立 Client ID 连接同一 VelaMQ，核对订阅权限及「最后 Topic」，先订阅再等下一次上报。"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "troubleshooting-section-4",
+          "level": 2,
+          "text": "实例：已重连，为什么仍有积压"
+        },
+        {
+          "type": "paragraph",
+          "text": "假设只有一个采集流程和一个 MQTT 输出，将七个压力点合成一条消息。下表是三次示意读数，不是现场实测值。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "读数",
+            "samples",
+            "queued",
+            "sent",
+            "failed",
+            "pending"
+          ],
+          "rows": [
+            [
+              "A",
+              "700",
+              "100",
+              "96",
+              "2",
+              "4"
+            ],
+            [
+              "B",
+              "714",
+              "102",
+              "96",
+              "3",
+              "6"
+            ],
+            [
+              "C",
+              "728",
+              "104",
+              "103",
+              "3",
+              "1"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A 到 B 采到 14 个样本，合成 2 条消息，未新增成功发布。B 到 C 新入队 2 条，成功发布 7 条，积压净减少 5 条。此时正在消化积压；`failed` 仍为 3，但这段时间没有新增失败。"
+        },
+        {
+          "type": "paragraph",
+          "text": "当前常驻 Runtime 的「本地缓冲」和「待同步」都取自同一 MQTT 发件队列，C 时刻只剩 1 条。继续观察队列是否清空，并让订阅端核对一条新消息的主题和字段。"
+        },
+        {
+          "type": "heading",
+          "id": "troubleshooting-section-5",
+          "level": 2,
+          "text": "交接时保留什么"
+        },
+        {
+          "type": "paragraph",
+          "text": "记录时间范围及时区、边端代号、配置版本、两次读数、目标连接的质量码和脱敏后的错误摘要。需要复盘时，离开页面前先记下[监控大屏](monitoring.md)中的关键帧时间。不要附上完整配置、访问令牌、真实地址或原始业务报文。"
+        }
+      ]
     }
   },
   "en": {
     "overview": {
       "id": "overview",
       "title": "VelaEdge Overview",
-      "summary": "VelaEdge collects device data with a standalone Runtime. Use Cloud to configure points and flows, then publish the results to VelaMQ over MQTT. This guide covers the v0.1.0 development build.",
+      "summary": "Configure points and rules in Cloud. A standalone Runtime reads devices, processes samples and publishes to VelaMQ. This pump station tour shows where to check each step. Select any screenshot to enlarge it.",
       "sourcePath": "content/velaedge/en/overview.md",
       "headings": [
         {
           "id": "overview-section-1",
           "level": 2,
-          "text": "Choose a starting point"
+          "text": "From registers to JSON"
         },
         {
           "id": "overview-section-2",
           "level": 2,
-          "text": "Positioning"
+          "text": "Verify what runs on the edge"
         },
         {
           "id": "overview-section-3",
           "level": 2,
-          "text": "Current stage"
+          "text": "Where to go next"
         },
         {
           "id": "overview-section-4",
           "level": 2,
-          "text": "Working with VelaMQ"
+          "text": "Version and environment"
         }
       ],
       "blocks": [
         {
+          "type": "image",
+          "alt": "Cloud dashboard · One edge online, with protocol, EdgeLink and MQTT each showing 1 / 1",
+          "src": "velaedge/ve-cloud-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "Start with the Edge data pipeline. The protocol channel connects to the device, EdgeLink carries configuration and status, and the MQTT session connects to the broker. Even when all three are connected, check a subscriber for new messages."
+        },
+        {
           "type": "heading",
           "id": "overview-section-1",
           "level": 2,
-          "text": "Choose a starting point"
+          "text": "From registers to JSON"
         },
         {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "**No hardware yet?** [Start Cloud locally](quickstart.md) and open Monitoring wall → Fault lab. Find out how a pump can still report 100% collection success while 45 messages are queued.",
-            "**Have a register map?** [Check protocol capabilities](capabilities.md), then [configure seven pressure points](point-sets.md), check for overlap and preview JSON.",
-            "**Connecting to VelaMQ?** [Build a collection flow](flows.md) and check the topic and fields with an MQTT subscriber.",
-            "**Troubleshooting?** [Review snapshots on the monitoring wall](monitoring.md) and use [local Runtime diagnostics](runtime.md) to distinguish collection, synchronization and delivery issues."
-          ]
+          "type": "paragraph",
+          "text": "Suppose a dashboard needs seven pressure readings. [Configure seven pressure points](point-sets.md), convert the first decoded sample from `76.52` to `7.65 MPa` and copy the conversion to the other six. In the [collection flow](flows.md), connect all seven inputs to Merge points, then connect that node to one MQTT output."
+        },
+        {
+          "type": "image",
+          "alt": "Collection flow · Register addresses on the left, connections in the center, topic, QoS and JSON preview on the right",
+          "src": "velaedge/ve-flow-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "The preview lists `pressure_01` through `pressure_07` with `null` values. This is a schema, not a live reading. Use the offline preview for sample values, or connect a test device and subscribe with a separate client."
         },
         {
           "type": "heading",
           "id": "overview-section-2",
           "level": 2,
-          "text": "Positioning"
+          "text": "Verify what runs on the edge"
         },
         {
           "type": "paragraph",
-          "text": "[Cloud and Runtime](architecture.md) are separate processes. Cloud manages projects, products, versions and edge nodes. Runtime initiates the connection, fetches its configuration and handles acquisition, processing, buffering and delivery near the device. VelaMQ runs separately."
+          "text": "Runtime serves the following page on the edge host, outside the Cloud menu. This is a separate, reproducible [two-point Modbus TCP lab](lab.md). A cycle reads pressure and running state and publishes one message to `factory/edge-dev/pump-1/status`."
+        },
+        {
+          "type": "image",
+          "alt": "Runtime overview · Check points in the latest cycle, MQTT acknowledgements, local backlog and active version on the edge host",
+          "src": "velaedge/ve-runtime-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "Check the edge ID at the top left, then look for two points in the latest cycle. Wait a few cycles. The acknowledgement count should increase without a growing local queue. Finally, check `values.pressure` and `values.running` in the subscriber to confirm delivery."
         },
         {
           "type": "heading",
           "id": "overview-section-3",
           "level": 2,
-          "text": "Current stage"
+          "text": "Where to go next"
         },
         {
-          "type": "paragraph",
-          "text": "This guide targets [VelaEdge development snapshot 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863). Features and APIs can change. Catalog entries do not imply interoperability testing with every field device."
+          "type": "table",
+          "headers": [
+            "Goal",
+            "Start here",
+            "What to verify"
+          ],
+          "rows": [
+            [
+              "Explore a fault without hardware",
+              "[Start Cloud](quickstart.md) → [Monitoring wall and fault lab](monitoring.md)",
+              "Explain how 45 messages can be queued with 100% collection success."
+            ],
+            [
+              "Read, publish and subscribe locally",
+              "[From Modbus TCP to VelaMQ](lab.md)",
+              "Receive fresh pressure and state values and observe the state toggle."
+            ],
+            [
+              "Connect a test device",
+              "[Check protocol support](capabilities.md) → [Enroll an edge](enrollment.md)",
+              "Match the desired Cloud configuration revision to the active revision on the edge."
+            ],
+            [
+              "Trace missing data",
+              "[Local Runtime diagnostics](runtime.md) → [Troubleshooting](troubleshooting.md)",
+              "Compare two samples to isolate collection, synchronization, publication or subscription issues."
+            ]
+          ]
         },
         {
           "type": "heading",
           "id": "overview-section-4",
           "level": 2,
-          "text": "Working with VelaMQ"
+          "text": "Version and environment"
         },
         {
-          "type": "code",
-          "language": "text",
-          "code": "Device → Runtime decoding and computation → MQTT → VelaMQ → subscriber or rule"
+          "type": "paragraph",
+          "text": "This guide targets [VelaEdge v0.1.0 development snapshot 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863). The live views use a local protocol simulator; the fault lab uses built-in frames. Resource readings and counters describe the capture session, not a benchmark or field acceptance test. Review [how Cloud, Runtime and VelaMQ connect](architecture.md) before deployment."
         }
       ]
     },
@@ -1039,6 +1942,15 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           "text": "Open `http://127.0.0.1:8080/` locally. If Monitoring wall is missing, check that the source revision, running Cloud process and served `web/console/dist` assets match."
         },
         {
+          "type": "image",
+          "alt": "Cloud Dashboard · Monitoring and resources on the left, three connections in the center and host utilization on the right",
+          "src": "velaedge/ve-cloud-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "Runtime is running in this screenshot. A seeded edge in the demo Cloud alone does not prove a device is connected. To reproduce the live pipeline, use the [local lab](lab.md) with a separate database and simulator."
+        },
+        {
           "type": "heading",
           "id": "quickstart-section-2",
           "level": 2,
@@ -1071,6 +1983,236 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
             "[Local Runtime diagnostics](runtime.md) covers starting and checking the separate process.",
             "Before deployment, follow the [deployment guide](https://github.com/hwkj-tech/velaedge/blob/04212753ea9e8a53acaf8ec2a438418c1ad33863/docs/deployment.md) for authentication, encrypted connections and persistent paths."
           ]
+        }
+      ]
+    },
+    "lab": {
+      "id": "lab",
+      "title": "Local lab: Modbus TCP to VelaMQ",
+      "summary": "Reproduce the `edge-dev` setup shown in the screenshots using the pump simulator in the repository. A standalone Runtime reads pressure and running state, then publishes one status message to VelaMQ. A separate MQTT client verifies receipt. You need neither a serial port nor a physical device.",
+      "sourcePath": "content/velaedge/en/lab.md",
+      "headings": [
+        {
+          "id": "lab-section-1",
+          "level": 2,
+          "text": "Prepare an isolated environment"
+        },
+        {
+          "id": "lab-section-2",
+          "level": 2,
+          "text": "Start a fresh Cloud instance and the simulator"
+        },
+        {
+          "id": "lab-section-3",
+          "level": 2,
+          "text": "Subscribe to the status topic first"
+        },
+        {
+          "id": "lab-section-4",
+          "level": 2,
+          "text": "Redirect both connections to loopback and start Runtime"
+        },
+        {
+          "id": "lab-section-5",
+          "level": 2,
+          "text": "Verify collection, publishing and receipt"
+        },
+        {
+          "id": "lab-section-6",
+          "level": 2,
+          "text": "Troubleshoot and stop the lab"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "lab-section-1",
+          "level": 2,
+          "text": "Prepare an isolated environment"
+        },
+        {
+          "type": "paragraph",
+          "text": "This lab uses Cloud's built-in demo. You do not need to create a product or enroll an edge. The [seven-point Modbus RTU flow](flows.md) is a different configuration. Do not use its point set or `/readable` topic here."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Component",
+            "Lab settings"
+          ],
+          "rows": [
+            [
+              "Edge / device",
+              "`edge-dev` / `pump-1`"
+            ],
+            [
+              "Connection",
+              "`modbus-line-a`, Modbus TCP, reading only from the local simulator"
+            ],
+            [
+              "Points",
+              "`pressure`: holding register `40001` in MPa; `running`: coil `00001`, Boolean"
+            ],
+            [
+              "Collection flow",
+              "`pump_status`, 1000 ms interval, output to `velamq-main`"
+            ],
+            [
+              "MQTT topic",
+              "`factory/edge-dev/pump-1/status`"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Use the [quickstart](quickstart.md) to get revision `0421275` and the build tools. Skip the regular startup commands. You also need Bash, `curl`, `jq` and a separate MQTT subscriber. Have a dedicated VelaMQ test broker already listening for MQTT/TCP on loopback only at `127.0.0.1:18992`. The example assumes anonymous access on this listener. Anonymous MQTT and disabled management authentication are for isolated tests only. Do not use a production broker or an existing edge database."
+        },
+        {
+          "type": "paragraph",
+          "text": "Open four Bash terminals at the repository root. Confirm that ports `18363`, `19363`, `15023` and `19090` are free. In terminal A, build Runtime using Cargo's default output directory:"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "cargo build --locked -p edge-runtime --bin edge-runtime"
+        },
+        {
+          "type": "heading",
+          "id": "lab-section-2",
+          "level": 2,
+          "text": "Start a fresh Cloud instance and the simulator"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Terminal A**: Start Cloud with a temporary SQLite database. The HTTP port is `18363` and the EdgeLink gateway port is `19363`. Note the printed temporary directory and verify that both listeners in the log use `127.0.0.1`. If startup fails or a port is occupied, stop here to avoid sending configuration requests to a different service."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "(\n  set -eu\n  lab_cloud=$(mktemp -d)\n  echo \"$lab_cloud\"\n  EDGEOPS_HTTP_ADDR=127.0.0.1:18363 \\\n  EDGEOPS_GATEWAY_ADDR=127.0.0.1:19363 \\\n  EDGEOPS_BOOTSTRAP_MODE=demo \\\n  EDGEOPS_API_AUTH_MODE=disabled \\\n  EDGEOPS_CLOUD_DB=\"sqlite://$lab_cloud/cloud.sqlite?mode=rwc\" \\\n  cargo run --locked -p cloud-api\n)"
+        },
+        {
+          "type": "paragraph",
+          "text": "Open `http://127.0.0.1:18363/` and find `edge-dev` in Edge nodes. The demo database contains initial metrics, so a Healthy status alone does not establish that this test is working."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Terminal B**: Start the simulator and leave it running. Resolve any bind error before continuing. Do not start Runtime yet: the initial demo connection does not point to the local simulator."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "cargo run --locked -p edge-runtime --bin modbus-tcp-simulator -- \\\n  --bind 127.0.0.1:15023"
+        },
+        {
+          "type": "heading",
+          "id": "lab-section-3",
+          "level": 2,
+          "text": "Subscribe to the status topic first"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Terminal C**: Connect to the same VelaMQ broker with a Client ID different from Runtime's. The example uses `mosquitto_sub` as a client. The `-v` flag prints the topic and payload, and `-R` skips retained messages delivered on subscription. A graphical MQTT client can use the same address and exact topic."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "mosquitto_sub -h 127.0.0.1 -p 18992 -i lab-observer \\\n  -t 'factory/edge-dev/pump-1/status' -v -R"
+        },
+        {
+          "type": "paragraph",
+          "text": "Keep the subscription open. If new messages arrive before Runtime starts, check for other publishers on that topic. If VelaMQ uses another loopback port, change both `-p` here and the port in `lab_broker` below. Keep the loopback host."
+        },
+        {
+          "type": "heading",
+          "id": "lab-section-4",
+          "level": 2,
+          "text": "Redirect both connections to loopback and start Runtime"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Terminal D**: Use this block only with the fresh demo database. It updates the protocol connection, fetches the MQTT settings and changes only `broker`, preserving the sink ID, Client ID and other fields. Both read-back checks must print `true` before Runtime starts. Run the entire block, not the final command alone."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "(\n  set -euo pipefail\n  lab_edge=http://127.0.0.1:18363/api/edges/edge-dev\n  lab_broker=mqtt://127.0.0.1:18992\n  lab_runtime=$(mktemp -d)\n  echo \"$lab_runtime\"\n  lab_api() { curl --noproxy '*' -fsS -H 'Content-Type: application/json' \"$@\"; }\n\n  lab_api -X PUT \"$lab_edge/protocol-connections/modbus-line-a\" \\\n    -d '{\"protocolType\":\"ModbusTcp\",\"endpoint\":\"127.0.0.1:15023\"}' \\\n    -o /dev/null\n  lab_api \"$lab_edge/mqtt-uplink\" |\n    jq -e --arg broker \"$lab_broker\" '.broker = $broker' |\n    lab_api -X PUT \"$lab_edge/mqtt-uplink\" --data-binary @- -o /dev/null\n\n  lab_api \"$lab_edge/protocol-connections\" |\n    jq -e 'length == 1 and .[0].connectionId == \"modbus-line-a\"\n      and .[0].protocolType == \"ModbusTcp\"\n      and .[0].endpoint == \"127.0.0.1:15023\"'\n  lab_api \"$lab_edge/mqtt-uplink\" |\n    jq -e --arg broker \"$lab_broker\" \\\n      '.sinkId == \"velamq-main\" and .broker == $broker'\n\n  target/debug/edge-runtime --config configs/edge.sample.toml \\\n    --cloud-gateway-addr 127.0.0.1:19363 \\\n    --health-listen 127.0.0.1:19090 \\\n    --storage \"$lab_runtime/telemetry.jsonl\" \\\n    --runtime-db \"$lab_runtime/edge.rocksdb\" \\\n    --mqtt-uplink\n)"
+        },
+        {
+          "type": "paragraph",
+          "text": "Runtime uses a fresh temporary RocksDB database, so an old active configuration or pending queue cannot affect this run. Note the second temporary directory and the address printed next to `Runtime health page started`."
+        },
+        {
+          "type": "heading",
+          "id": "lab-section-5",
+          "level": 2,
+          "text": "Verify collection, publishing and receipt"
+        },
+        {
+          "type": "paragraph",
+          "text": "Open `http://127.0.0.1:19090/#mqtt`, using the port from the startup log if it differs. Wait a few collection cycles, then check these three places:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Under Overview, inspect Collection metrics. A normal cycle shows 2 points per cycle and 1 MQTT message per cycle. Both points travel in one message.",
+            "In MQTT transport, check for `1 / 1` sessions online. The broker for `velamq-main` should be local, Successful publishes should increase across refreshes, and Last topic should match the subscription in terminal C. Cumulative totals will differ from the screenshot.",
+            "In terminal C, look for a fresh message on `factory/edge-dev/pump-1/status`. Check the JSON for `edge_id` set to `edge-dev`, `device_id` set to `pump-1` and `config_id` set to `pump_status`. Under `values`, look for a numeric `pressure` and a Boolean `running`. The simulator toggles the running coil every 15 seconds without manual writes."
+          ]
+        },
+        {
+          "type": "image",
+          "alt": "Runtime MQTT transport showing 1 / 1 sessions online, successful publishes and the last topic",
+          "src": "velaedge/ve-mqtt-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "This is an actual message captured by the independent subscriber. The timestamp and configuration version may differ in your run."
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "code": "{\n  \"config_id\": \"pump_status\",\n  \"config_version\": \"2026.06.26-003\",\n  \"device_id\": \"pump-1\",\n  \"edge_id\": \"edge-dev\",\n  \"quality\": { \"pressure\": \"good\", \"running\": \"good\" },\n  \"quality_code\": { \"pressure\": \"good\", \"running\": \"good\" },\n  \"ts\": \"2026-12-13T04:10:42.654698Z\",\n  \"values\": { \"pressure\": 0, \"running\": true }\n}"
+        },
+        {
+          "type": "paragraph",
+          "text": "The subscriber received a numeric `pressure` of `0`, not a missing message. The simulator exposes its changing pressure values at other registers. Neither zero nor a `good` quality label verifies the calibration of a physical sensor. Stay subscribed for at least 30 seconds and compare messages with different `ts` values. Watch `running` toggle twice, for example `true → false → true`, to confirm that fresh data keeps arriving."
+        },
+        {
+          "type": "heading",
+          "id": "lab-section-6",
+          "level": 2,
+          "text": "Troubleshoot and stop the lab"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Symptom",
+            "Next check"
+          ],
+          "rows": [
+            [
+              "Terminal D reports an HTTP error or prints `false`",
+              "Stop at the checks. Verify that terminal A uses the new demo database and port `18363`. Inspect the connection ID, protocol and addresses returned by the API."
+            ],
+            [
+              "EdgeLink is connected but no points arrive",
+              "In [Runtime diagnostics](runtime.md), check Active config for `127.0.0.1:15023`, then inspect successful reads and timeouts under Protocols."
+            ],
+            [
+              "Reads succeed but MQTT shows `0 / 1`",
+              "Check the VelaMQ listener port, transport and authentication requirements. Review Last error and Backlog."
+            ],
+            [
+              "Successful publishes increases but terminal C shows nothing",
+              "Compare the broker and exact topic. Confirm the subscriber uses a different Client ID from Runtime, then wait for a fresh cycle after subscribing."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "When finished, press `Ctrl+C` in terminal D to stop Runtime first. Then stop the subscriber in C, the simulator in B and Cloud in A. The two temporary directories retain this run's data. Use fresh directories for another run."
         }
       ]
     },
@@ -1464,6 +2606,15 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           ]
         },
         {
+          "type": "image",
+          "alt": "Connection workspace · pump-pressure is bound with seven points and a 1000 ms interval",
+          "src": "velaedge/ve-bind-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "If the new connection defaults to Modbus TCP, this RTU set will not appear. Select Modbus RTU under Parameters → Edit parameters, save and reopen Bind points. The serial settings in the screenshot are examples, not detected device settings."
+        },
+        {
           "type": "heading",
           "id": "flows-section-2",
           "level": 2,
@@ -1478,6 +2629,15 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
             "Edit the MQTT output node. Set MQTT Topic to `factory/{edge_id}/{device_id}/readable`. Select Payload only (configured fields) and turn off Include timestamp and Include quality. This example uses QoS 1.",
             "If the toolbar shows unconnected items, click the count to open Topology check. Select an issue to locate a missing connection or a cycle. After correcting the flow, check that the toolbar reads Valid. For a large graph, use Auto layout and Fit to canvas to inspect the full path."
           ]
+        },
+        {
+          "type": "image",
+          "alt": "Collection flow · Select MQTT output 1 to check its input, topic, QoS and the fields in the bottom-right JSON preview",
+          "src": "velaedge/ve-flow-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Before saving**, look for 9 nodes and 8 connections at the bottom, 7 inputs at Merge points, and `pressure_01` through `pressure_07` in the JSON preview. If only six fields appear, find the missing Point ID on the left and follow its line to Merge points. A valid topology does not verify the serial connection."
         },
         {
           "type": "paragraph",
@@ -1525,6 +2685,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           "text": "Connect to VelaMQ"
         },
         {
+          "type": "paragraph",
+          "text": "[Verify the published product version](enrollment.md) before registering the edge."
+        },
+        {
           "type": "list",
           "ordered": true,
           "items": [
@@ -1559,6 +2723,268 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         }
       ]
     },
+    "enrollment": {
+      "id": "enrollment",
+      "title": "Projects, products and edge enrollment",
+      "summary": "Register a test edge in Cloud and verify that Runtime has loaded all seven pump pressure points. By the end, you should be able to identify the project, the intended product version and the configuration actually running on the edge.",
+      "sourcePath": "content/velaedge/en/enrollment.md",
+      "headings": [
+        {
+          "id": "enrollment-section-1",
+          "level": 2,
+          "text": "Select a test project"
+        },
+        {
+          "id": "enrollment-section-2",
+          "level": 2,
+          "text": "Bind points and verify the product version"
+        },
+        {
+          "id": "enrollment-section-3",
+          "level": 2,
+          "text": "Register an edge and keep its credentials"
+        },
+        {
+          "id": "enrollment-section-4",
+          "level": 2,
+          "text": "Connect Runtime for the first time"
+        },
+        {
+          "id": "enrollment-section-5",
+          "level": 2,
+          "text": "Verify the connection, configuration and reads"
+        },
+        {
+          "id": "enrollment-section-6",
+          "level": 2,
+          "text": "Troubleshooting"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "enrollment-section-1",
+          "level": 2,
+          "text": "Select a test project"
+        },
+        {
+          "type": "paragraph",
+          "text": "Start Cloud using the [local quickstart](quickstart.md). If you already saved `pump-pressure`, look up its project in Data points and use that project throughout. Otherwise:"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Go to Resources → Projects → New project. Enter `pump-lab` as the project name and `test` as the environment. Add an owner and description, then save.",
+            "Note the assigned Project ID in the list. Follow [Point sets and offline preview](point-sets.md) to create and save seven read-only pressure points in this project.",
+            "In Data points, verify the point set ID `pump-pressure`, protocol Modbus RTU and count of seven points. Applying a batch to a draft does not save the set for use in a product."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The project determines which point sets a product can reuse. Site / Group describes the edge location. Using the same site name does not make a point set from another project available."
+        },
+        {
+          "type": "heading",
+          "id": "enrollment-section-2",
+          "level": 2,
+          "text": "Bind points and verify the product version"
+        },
+        {
+          "type": "paragraph",
+          "text": "If you already built the [collection flow](flows.md), go straight to Version history. Otherwise, use a dedicated test product so that saving changes will not affect other edges."
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Open Products → New product. Select the project from the previous step, name the product `pump-reader` and check Product type and Product version.",
+            "Open Connections → Manage and confirm that the connection uses Modbus RTU. Under Bind points, bind `pump-pressure` and check that the status changes to Bound. Within one product, each point set can be bound to only one connection.",
+            "Follow [Merge seven readings into JSON](flows.md) to finish the collection flow. Return to the product and select Save and sync. If you see “Saved. Configuration incomplete.”, finish the configuration before enrolling the edge.",
+            "Open Version history. Records are sorted by creation time, newest first. Expand the Published version you plan to use. Under Point set ID, look for `pump-pressure` and verify that the connection and collection flow counts are both nonzero. This example requires no command flows."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "**Note the published version number before enrollment.** The newest saved record can still be a draft. Cloud uses a published version to generate the configuration for a new edge. A draft alone is not sufficient."
+        },
+        {
+          "type": "heading",
+          "id": "enrollment-section-3",
+          "level": 2,
+          "text": "Register an edge and keep its credentials"
+        },
+        {
+          "type": "paragraph",
+          "text": "In Edge nodes, locate the row by Edge ID. The screenshot shows the sample edge `edge-dev`. If you already have a test edge, check its project, product and version without creating another entry or rotating its token."
+        },
+        {
+          "type": "image",
+          "alt": "Edge nodes: locate edge-dev by Edge ID and check its project, product, Runtime and status",
+          "src": "velaedge/ve-edges-en.png"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Select Add edge. Enter “Pump test gateway” for Edge name and `lab-a` for Site / Group.",
+            "In the Product selector, check all three values: the project and product, such as `pump-lab / pump-reader`, and the version you just recorded. Select Generate access token.",
+            "In Edge onboarding, save both the Edge ID and access token. Cloud assigns the new ID, for example `edge-draft-2`. Do not substitute the display name, site or the sample ID `edge-dev` for your assigned ID.",
+            "Close the dialog and search for the new ID. Verify the project and product in the list. At this stage, Not reporting means Cloud has a registration but has not received a Runtime report."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The access token is shown when issued or regenerated. Cloud does not store the plaintext. Save it in a secret manager and keep the connection command and dialog screenshots out of support tickets. Regenerating a token invalidates the previous one. Do not rotate a shared edge's token to check whether it is online."
+        },
+        {
+          "type": "heading",
+          "id": "enrollment-section-4",
+          "level": 2,
+          "text": "Connect Runtime for the first time"
+        },
+        {
+          "type": "paragraph",
+          "text": "This procedure assumes Cloud and Runtime share one isolated test host. For separate hosts, follow the [deployment guide](https://github.com/hwkj-tech/velaedge/blob/04212753ea9e8a53acaf8ec2a438418c1ad33863/docs/deployment.md) to configure the gateway address and mutual TLS."
+        },
+        {
+          "type": "paragraph",
+          "text": "From the repository root, copy `configs/edge.sample.toml` to `configs/edge.local.toml`. Keep the existing sections and update or add these fields. Replace `edge-draft-2` with the ID Cloud assigned to you."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Section",
+            "Fields",
+            "Example or check"
+          ],
+          "rows": [
+            [
+              "`[runtime]`",
+              "`edge_id`",
+              "`\"edge-draft-2\"` must match the edge that owns the token."
+            ],
+            [
+              "`[runtime]`",
+              "`runtime_id`, `device_id`",
+              "Give the process a distinct ID such as `\"runtime-lab-a\"` and use the test device's ID."
+            ],
+            [
+              "`[runtime]`",
+              "`database_path`, `storage_path`",
+              "Use separate paths, for example `\"../data/lab-a.rocksdb\"` and `\"../data/lab-a.jsonl\"` respectively."
+            ],
+            [
+              "`[cloud]`",
+              "`gateway_address`, `daemon`",
+              "Use `\"127.0.0.1:18080\"` and `true` for this local example. Do not use the console or MQTT port."
+            ],
+            [
+              "`[cloud]`",
+              "`access_token_env`",
+              "Add `access_token_env = \"EDGEOPS_EDGE_TOKEN\"` before `[cloud.tls]`. This is the variable name, not the token."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Supply the edge access token in the Runtime process environment as `EDGEOPS_EDGE_TOKEN`. For an interactive local test in Bash, run the commands below in one terminal. Paste the token at the prompt. The input is hidden."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "read -r -s -p \"Edge token: \" EDGEOPS_EDGE_TOKEN\necho\nexport EDGEOPS_EDGE_TOKEN\ncargo run -p edge-runtime --bin edge-runtime -- --config configs/edge.local.toml --check-config"
+        },
+        {
+          "type": "paragraph",
+          "text": "A successful local check does not prove that Cloud accepted the token. Once the check passes, start the daemon in the same terminal:"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "cargo run -p edge-runtime --bin edge-runtime -- --config configs/edge.local.toml"
+        },
+        {
+          "type": "heading",
+          "id": "enrollment-section-5",
+          "level": 2,
+          "text": "Verify the connection, configuration and reads"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Check two identifiers separately.** Compare Version history with the product version bound to the edge. Then compare the desired revision in Configuration sync with Active config on Runtime. In this lab, `edge-dev` uses product version `v1.4.3`; after the endpoint changes its configuration revision is `2026.06.26-003`. The two identifiers need not be equal."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Where to look",
+            "What to check",
+            "What this proves"
+          ],
+          "rows": [
+            [
+              "Cloud → Edge nodes → Monitor on the target row",
+              "The Runtime ID matches this process and Last heartbeat keeps updating.",
+              "The intended process is reporting now."
+            ],
+            [
+              "Runtime → Overview",
+              "Open the local address in the startup log, normally `http://127.0.0.1:19090/`. EdgeLink should show Connected.",
+              "The Cloud session is up."
+            ],
+            [
+              "Cloud → Edge nodes → Monitor → Configuration sync and Runtime → Active config",
+              "Compare versions for the same Edge ID and look for `pressure_01` through `pressure_07` in Redacted config JSON.",
+              "Runtime has loaded the intended points."
+            ],
+            [
+              "Runtime → Protocols",
+              "With a test device connected, check that successful reads increase on the target connection and data quality is good.",
+              "Device reads work. Without a device, record this check as unverified."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "None of these checks requires a device command. To verify delivery to VelaMQ, follow [Subscribe and check the JSON payload](flows.md). After stopping the interactive test, run `unset EDGEOPS_EDGE_TOKEN` in the original terminal to remove the environment variable."
+        },
+        {
+          "type": "heading",
+          "id": "enrollment-section-6",
+          "level": 2,
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Symptom",
+            "First checks"
+          ],
+          "rows": [
+            [
+              "`pump-pressure` is missing from Bind points",
+              "Confirm the set was saved, its project and protocol match the connection, and it is not bound to another connection in the product."
+            ],
+            [
+              "Enrollment reports `product has no published version`",
+              "In Version history, check for a draft without a published version. Complete the connection, points and flow, select Save and sync, then confirm the Published status."
+            ],
+            [
+              "The local check reports a missing environment variable",
+              "Provide it in the terminal or service environment that launches Runtime. A value set in another terminal does not transfer automatically."
+            ],
+            [
+              "The gateway reports `invalid or missing edge access token`",
+              "Verify the Edge ID, the token issued for that ID and whether it has been rotated. A Cloud admin token or MQTT password cannot authenticate EdgeLink."
+            ],
+            [
+              "The local page opens but still shows old points",
+              "Runtime can keep using its local configuration while disconnected. Check EdgeLink, the heartbeat and the target ID, then inspect `/api/config` using [Runtime diagnostics](runtime.md). It returns 404 before the first configuration is active."
+            ]
+          ]
+        }
+      ]
+    },
     "monitoring": {
       "id": "monitoring",
       "title": "Monitoring wall and fault lab",
@@ -1577,6 +3003,11 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         },
         {
           "id": "monitoring-section-3",
+          "level": 2,
+          "text": "Reading a storage warning"
+        },
+        {
+          "id": "monitoring-section-4",
           "level": 2,
           "text": "Review live snapshots"
         }
@@ -1640,6 +3071,21 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           "type": "heading",
           "id": "monitoring-section-3",
           "level": 2,
+          "text": "Reading a storage warning"
+        },
+        {
+          "type": "image",
+          "alt": "Live view · edge-dev reports 100% collection success, nothing buffered or pending, and a disk warning",
+          "src": "velaedge/ve-monitor-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Why is Buffered highlighted at zero?** This is the [local lab](lab.md), not a simulated disconnect. Select Buffered: disk usage is 99.2%, above the 90% warning threshold. MQTT is at `1 / 1` and the queue is empty. Check free disk space and retention before taking action on the broker."
+        },
+        {
+          "type": "heading",
+          "id": "monitoring-section-4",
+          "level": 2,
           "text": "Review live snapshots"
         },
         {
@@ -1680,10 +3126,15 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         {
           "id": "runtime-section-4",
           "level": 2,
-          "text": "Check probes and read-only endpoints"
+          "text": "Match protocol reads to MQTT delivery"
         },
         {
           "id": "runtime-section-5",
+          "level": 2,
+          "text": "Check probes and read-only endpoints"
+        },
+        {
+          "id": "runtime-section-6",
           "level": 2,
           "text": "Collection works but VelaMQ receives no messages"
         }
@@ -1694,6 +3145,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           "id": "runtime-section-1",
           "level": 2,
           "text": "Start the daemon"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Trying this on one machine?** Use the start commands in the [simulator lab](lab.md) instead. The commands below assume a configured test environment. The initial demo device and broker addresses are not loopback addresses. Verify both destinations in Cloud before starting Runtime."
         },
         {
           "type": "paragraph",
@@ -1711,6 +3166,11 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         {
           "type": "paragraph",
           "text": "On the Runtime host, open `http://127.0.0.1:19090/`. If the loopback port is busy, Runtime chooses a temporary port. Use the URL in the `Runtime health page started` log entry. The read-only console is embedded in Runtime and needs no separate web server. The diagnostic endpoints have no sign-in requirement. Keep the listener on loopback and off the public internet."
+        },
+        {
+          "type": "image",
+          "alt": "Runtime on the edge host · Check identity and EdgeLink at the top left, counters in the middle and the active version below",
+          "src": "velaedge/ve-runtime-en.png"
         },
         {
           "type": "heading",
@@ -1773,6 +3233,30 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           "type": "heading",
           "id": "runtime-section-4",
           "level": 2,
+          "text": "Match protocol reads to MQTT delivery"
+        },
+        {
+          "type": "image",
+          "alt": "Protocols · Find modbus-line-a in the connections table, then compare the connection and circuit breaker states",
+          "src": "velaedge/ve-protocol-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "A closed circuit breaker allows requests through. It does not mean the connection is closed. Match the protocol and connection ID, then compare successful reads, timeouts and quality over two refreshes. If reads do not advance, check the active endpoint and task interval. The capability list below does not count connected devices."
+        },
+        {
+          "type": "image",
+          "alt": "MQTT transport · Follow velamq-main to its broker, client ID, last topic and publish results",
+          "src": "velaedge/ve-mqtt-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "In the [local lab](lab.md), `modbus-line-a` reads the device and `velamq-main` publishes messages. The names do not need to match. Subscribe to the resolved last topic, not a template containing `{edge_id}`. If the two views disagree, [compare report times and queue counters](troubleshooting.md)."
+        },
+        {
+          "type": "heading",
+          "id": "runtime-section-5",
+          "level": 2,
           "text": "Check probes and read-only endpoints"
         },
         {
@@ -1810,7 +3294,7 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         },
         {
           "type": "heading",
-          "id": "runtime-section-5",
+          "id": "runtime-section-6",
           "level": 2,
           "text": "Collection works but VelaMQ receives no messages"
         },
@@ -1830,6 +3314,236 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         {
           "type": "paragraph",
           "text": "Queued messages retain their original routes. Drain the queue before changing the output ID, broker address or client ID. Otherwise an old message may block subsequent deliveries. Neither snapshot playback nor the fault lab on the [monitoring wall](monitoring.md) triggers actual MQTT replay."
+        }
+      ]
+    },
+    "troubleshooting": {
+      "id": "troubleshooting",
+      "title": "Troubleshoot offline edges and missing messages",
+      "summary": "Cloud shows an offline edge that is still collecting data, or a subscriber sees no messages despite a 100% collection success rate. Compare two readings from the same edge to find where the data stops.",
+      "sourcePath": "content/velaedge/en/troubleshooting.md",
+      "headings": [
+        {
+          "id": "troubleshooting-section-1",
+          "level": 2,
+          "text": "Identify the edge and the last report"
+        },
+        {
+          "id": "troubleshooting-section-2",
+          "level": 2,
+          "text": "Check each service on its own host"
+        },
+        {
+          "id": "troubleshooting-section-3",
+          "level": 2,
+          "text": "Take two readings and find the gap"
+        },
+        {
+          "id": "troubleshooting-section-4",
+          "level": 2,
+          "text": "Example: a backlog after reconnection"
+        },
+        {
+          "id": "troubleshooting-section-5",
+          "level": 2,
+          "text": "Hand off the evidence"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "troubleshooting-section-1",
+          "level": 2,
+          "text": "Identify the edge and the last report"
+        },
+        {
+          "type": "paragraph",
+          "text": "In Cloud, open Operations → Runtime status. If you have multiple edges, go to Edge nodes, click Monitor on the target row and check the edge ID at the top right. In the fleet view, Last report is the newest timestamp across all visible edges. It can hide a stale report from one edge."
+        },
+        {
+          "type": "image",
+          "alt": "Cloud Runtime status: check the last report, MQTT transport, protocol collection and runtime events for the target edge",
+          "src": "velaedge/ve-status-en.png"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "What you see",
+            "What it means",
+            "Next check"
+          ],
+          "rows": [
+            [
+              "No metrics received yet",
+              "No snapshot for this edge is visible in the current scope.",
+              "Verify the project and edge ID, then check whether Runtime established an EdgeLink session and sent its first report."
+            ],
+            [
+              "Edge offline, protocols and MQTT disconnected together",
+              "Cloud calculates heartbeat age from the snapshot timestamp. When the age in whole seconds exceeds 30, Cloud marks all three as disconnected.",
+              "Compare the two host clocks and check Runtime locally before treating this as simultaneous device and broker failures."
+            ],
+            [
+              "Last report keeps advancing but no new data arrives",
+              "The page refreshes every 5 seconds. New reports show that metrics are arriving, but do not prove that the device returned fresh values.",
+              "Find the connection in Protocol collection, then compare samples, queued messages and publishes below."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "troubleshooting-section-2",
+          "level": 2,
+          "text": "Check each service on its own host"
+        },
+        {
+          "type": "paragraph",
+          "text": "These are read-only GET requests using the [local quickstart](quickstart.md) addresses. With containers, run each check where the corresponding loopback listener is reachable. Start on the **Cloud host**:"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "curl -sS --max-time 3 -o /dev/null -w 'Cloud live: HTTP %{http_code}\\n' http://127.0.0.1:8080/health/live\ncurl -sS --max-time 3 -o /dev/null -w 'Cloud ready: HTTP %{http_code}\\n' http://127.0.0.1:8080/health/ready"
+        },
+        {
+          "type": "paragraph",
+          "text": "On the **Runtime host**, check the port in the `Runtime health page started` log entry. If different, replace `19090` here and in the next example."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "curl -sS --max-time 3 -o /dev/null -w 'Runtime live: HTTP %{http_code}\\n' http://127.0.0.1:19090/healthz\ncurl -sS --max-time 3 -o /dev/null -w 'Runtime ready: HTTP %{http_code}\\n' http://127.0.0.1:19090/readyz"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "**Connection error or HTTP 000**: There was no HTTP response. Use the curl error to check the process, listener and port.",
+            "**Cloud live 200, ready 503**: Inspect the response body of `/health/ready`. If `checks.sqlite` is `unavailable`, check the Cloud storage logs.",
+            "**Runtime live 200, ready 503**: Check Active config in [local diagnostics](runtime.md). No active configuration or a health state of `Critical` or `Offline` causes this response.",
+            "**All probes return 200**: Continue down the data path. A degraded Runtime may still be ready. These probes do not test subscriber delivery."
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "troubleshooting-section-3",
+          "level": 2,
+          "text": "Take two readings and find the gap"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run this command with `curl` and `jq` on the Runtime host. Repeat after at least two polling intervals of the target flow. For windowed or change-based reporting, allow the window to close or the reporting condition to occur."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "code": "curl -fsS --max-time 3 http://127.0.0.1:19090/api/health | jq '{\n  started_at, updated_at, health, mqtt_enabled,\n  version: .config_summary.version,\n  link: (.control_plane | {connected, last_success_at}),\n  cycle: .collection_activity.last_cycle_at,\n  samples: .collection_activity.samples_collected_total,\n  queued: .collection_activity.mqtt_messages_routed_total,\n  pending: .metrics.local_store.buffered_records,\n  oldest_s: .metrics.local_store.oldest_buffer_age_seconds,\n  generation: .mqtt.connection_generation,\n  sinks: [.mqtt.sinks[] | {\n    connected, sent: .publish_success_count, failed: .publish_failure_count\n  }]\n}'"
+        },
+        {
+          "type": "paragraph",
+          "text": "Check that `started_at`, `version` and `generation` match. Take a fresh pair after a restart, configuration change or replacement of the MQTT connection group. `updated_at` tracks diagnostic updates; `cycle` is the time of the last collection cycle. A `null` value means the information is unavailable, not zero."
+        },
+        {
+          "type": "paragraph",
+          "text": "`samples` and `queued` count all samples collected and collection messages enqueued by this process. `pending` is the current queue depth. When several flows share these counts, inspect the individual protocol connection and MQTT output locally before drawing conclusions about a single point."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Change between readings",
+            "Where to look"
+          ],
+          "rows": [
+            [
+              "`link.connected` is false but `cycle` and `samples` advance",
+              "Collection continues locally. Compare `link.last_success_at` with the last Cloud report. Check the EdgeLink gateway address and control link errors."
+            ],
+            [
+              "`cycle` does not advance",
+              "Check the active version, whether the flow is enabled and its polling interval. If other flows are active, watch the target connection's read count."
+            ],
+            [
+              "`samples` rises but the values look wrong",
+              "In Protocol collection → Data quality, check the latest code and changes in G (good), U (uncertain) and B (bad). Last known value is not a fresh reading. For Decode error, check the [point address, type and decoding sample](point-sets.md)."
+            ],
+            [
+              "`samples` rises but `queued` stays flat",
+              "Check `mqtt_enabled` and whether `sinks` has any entries. Then check [flow connections](flows.md), thresholds and processor errors."
+            ],
+            [
+              "`queued` rises, `sent` stays flat and both `pending` and `oldest_s` rise",
+              "Messages are entering the queue and the oldest record is aging. Check the output session, last error and change in `failed`. After a connection change, verify that the original route for the first queued record is still available."
+            ],
+            [
+              "`sent` rises but the subscriber sees nothing",
+              "QoS 0 counts a successful local send. QoS 1 and 2 require broker confirmation. Neither proves subscriber receipt. Use a separate client ID on the same VelaMQ broker, verify subscribe permissions and Last topic, then subscribe before the next report."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "troubleshooting-section-4",
+          "level": 2,
+          "text": "Example: a backlog after reconnection"
+        },
+        {
+          "type": "paragraph",
+          "text": "Assume one flow combines seven pressure points into a single message for one MQTT output. These three readings are illustrative, not field measurements."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Reading",
+            "samples",
+            "queued",
+            "sent",
+            "failed",
+            "pending"
+          ],
+          "rows": [
+            [
+              "A",
+              "700",
+              "100",
+              "96",
+              "2",
+              "4"
+            ],
+            [
+              "B",
+              "714",
+              "102",
+              "96",
+              "3",
+              "6"
+            ],
+            [
+              "C",
+              "728",
+              "104",
+              "103",
+              "3",
+              "1"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "From A to B, 14 samples produced two messages and no new publish succeeded. From B to C, two new messages entered the queue and seven publishes succeeded. The backlog fell by five. The queue is draining even though `failed` still reads 3: there were no new failures in that interval."
+        },
+        {
+          "type": "paragraph",
+          "text": "In the current Runtime daemon, Local buffer and Pending sync both reflect the same MQTT outbox. Only one record remains at C. Watch for the queue to empty and check the topic and fields of a fresh message at the subscriber."
+        },
+        {
+          "type": "heading",
+          "id": "troubleshooting-section-5",
+          "level": 2,
+          "text": "Hand off the evidence"
+        },
+        {
+          "type": "paragraph",
+          "text": "Record the time range and time zone, an edge alias, configuration version, both readings, the connection's quality code and a redacted error summary. For a replay, note the relevant frame times before leaving the [monitoring wall](monitoring.md). Omit full configurations, tokens, real addresses and raw business payloads."
         }
       ]
     }

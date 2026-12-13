@@ -4,6 +4,8 @@
 
 ## 启动常驻进程
 
+**只想在本机体验？** 直接使用[模拟器实操](lab.md)中的启动命令。以下命令用于接入已经配置好的测试环境，内置 demo 的初始设备和 Broker 地址并非回环地址。启动前在 Cloud 核实两个目标均是可访问的测试服务。
+
 按[快速入门](quickstart.md)启动本机 Cloud 演示环境。若已启动 Runtime，直接打开下方地址，不要让两个进程共用一个 RocksDB 目录。否则，在 VelaEdge 源码根目录另开终端，先检查配置，再启动进程：
 
 ```bash
@@ -14,6 +16,8 @@ cargo run -p edge-runtime --bin edge-runtime -- --config configs/edge.sample.tom
 第一条命令只校验启动参数和引用的凭据、证书文件，随后退出，不测试设备是否可达。第二条使用示例中的常驻模式，边端 `edge-dev` 主动连接本机 EdgeLink 网关 `127.0.0.1:18080`。单独使用 `--allow-simulated` 的本地示例只采集一轮，不能保持诊断页运行。
 
 在运行 Runtime 的主机上打开 `http://127.0.0.1:19090/`。若回环端口已被占用，进程会改用临时端口，请以启动日志中 `Runtime health page started` 的 URL 为准。这个只读页面内嵌在 Runtime 中，无需另起前端服务。诊断接口没有独立登录验证，请保留回环监听，不要直接暴露到公网。
+
+![Runtime 本机页面 · 左上核对边端身份和 EdgeLink，中间查看采集与投递，下面核对生效版本](velaedge/ve-runtime-zh.png)
 
 ## 确认当前生效的配置
 
@@ -34,6 +38,16 @@ cargo run -p edge-runtime --bin edge-runtime -- --config configs/edge.sample.tom
 | 诊断接口 | 手动刷新同一时刻的接口响应，检查状态码与返回内容。 |
 
 常规视图在前台约每 2 秒刷新，可暂停或手动刷新。暂停只影响页面，不会停止采集。右上角可切换语言，也可用 `http://127.0.0.1:19090/?lang=en#mqtt` 直接打开英文 MQTT 视图。
+
+## 对照协议诊断和 MQTT 传输
+
+![协议诊断 · 在上方连接表中找到 modbus-line-a，区分连接状态和熔断器状态](velaedge/ve-protocol-zh.png)
+
+「已闭合」对应熔断器正常放行，不是连接关闭。先核对协议和连接 ID，再对比两次刷新后的采集成功数、超时和数据质量。若成功数未增加，回到生效配置核对连接地址和任务周期。不要用下方支持的协议数量判断现场是否接入。
+
+![MQTT 传输 · 沿着 velamq-main 核对 Broker、Client ID、最近 Topic 和发布结果](velaedge/ve-mqtt-zh.png)
+
+[本机实操](lab.md)里，`modbus-line-a` 是读取设备的连接，`velamq-main` 是发布消息的输出。两者名称无需相同。订阅时复制「最近 Topic」的具体值，不要复制包含 `{edge_id}` 的模板。若两端结论不一致，按[故障定位](troubleshooting.md)同时检查上报时间和队列。
 
 ## 检查探针与只读接口
 

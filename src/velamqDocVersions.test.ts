@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getVelaMQDocs } from './velamqDocVersions'
 import { velamqDocs } from './velamqDocs'
 import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { posix, resolve } from 'node:path'
 
 describe('versioned VelaMQ documentation', () => {
@@ -9,9 +10,62 @@ describe('versioned VelaMQ documentation', () => {
     const latest = getVelaMQDocs('zh')
     expect(latest.versions[0]).toMatchObject({ id: 'v0.0.3', status: 'current' })
     expect(latest.defaultDocumentId).toBe('release-notes')
-    expect(Object.keys(latest.documents)).toEqual(expect.arrayContaining(['release-notes', 'outbox', 'offline-local', 'performance-recovery', 'upgrade']))
+    expect(Object.keys(latest.documents)).toEqual(expect.arrayContaining(['release-notes', 'outbox', 'offline-local', 'performance-recovery', 'vs-emqx', 'upgrade']))
     expect(getVelaMQDocs('zh', 'v0.0.2').documents.outbox).toBeUndefined()
     expect(getVelaMQDocs('en', 'v0.0.3')).toBe(velamqDocs.en)
+  })
+
+  it('recomputes the comparison from the published delivery counts and timings', () => {
+    const page = getVelaMQDocs('zh', 'v0.0.3').documents['vs-emqx']
+    const dir = resolve('public/velamq-docs/performance/v0.0.3')
+    const manifest = readFileSync(resolve(dir, 'SHA256SUMS.txt'), 'utf8').trim().split('\n')
+    expect(manifest.map(line => line.split('  ')[1])).toEqual([
+      'affinity.csv', 'artifacts.txt', 'bridge.csv', 'incomplete.csv', 'quota.csv', 'release.csv',
+      'runs.csv', 'steady.csv', 'suspended.csv', 'threads.csv', 'width.csv',
+    ])
+    for (const line of manifest) {
+      const [hash, file] = line.split('  ')
+      expect(JSON.stringify(page.blocks)).toContain('/' + file + ')')
+      expect(createHash('sha256').update(readFileSync(resolve(dir, file))).digest('hex')).toBe(hash)
+    }
+    const trials = (file: string) => {
+      const [header, ...lines] = readFileSync(resolve(dir, file), 'utf8').trim().split('\n')
+      const columns = header.split(',')
+      return lines.map(line => {
+        const cells = line.split(',')
+        expect(cells).toHaveLength(columns.length)
+        return Object.fromEntries(columns.map((key, index) => [key, cells[index]]))
+      })
+    }
+    const rows = trials('release.csv')
+    const steady = trials('steady.csv')
+    expect(rows).toHaveLength(120)
+    expect(steady).toHaveLength(18)
+    for (const r of steady) {
+      expect(Number(r.sent)).toBe(Number(r.target) * 60)
+      expect([r.nodes, r.workers]).toEqual(['3', '6'])
+    }
+    for (const r of [...rows, ...steady]) {
+      expect(Number(r.received)).toBe(Number(r.sent) * Number(r.fanout))
+      expect([r.missing, r.duplicates]).toEqual(['0', '0'])
+      expect(Number(r.complete_per_s)).toBe(Math.round(Number(r.sent) / Number(r.elapsed_s)))
+      expect(r.workers).toBe(r.suite === 'finalCore' || r.nodes === '1' ? '4' : '6')
+      if (r.build.startsWith('emqx-')) {
+        expect(r.build).toBe(r.nodes === '3' ? 'emqx-5.8.9' : 'emqx-5.10.6')
+      }
+    }
+    const figure = readFileSync(resolve(dir, 'throughput.svg'), 'utf8')
+    for (const direction of ['one-way', 'cross']) {
+      const medians = ['velamq-0.0.3', 'emqx-5.8.9'].map(build => {
+        const trio = rows.filter(r => r.suite === 'finalWide' && r.pairs === '8' && r.direction === direction && r.build === build)
+        expect(trio).toHaveLength(3)
+        const median = trio.map(r => Number(r.complete_per_s)).sort((a, b) => a - b)[1]
+        expect(figure).toContain(median.toLocaleString('en-US'))
+        return median
+      })
+      expect(page.summary).toContain(medians[0].toLocaleString('en-US'))
+      expect(page.summary).toContain((medians[0] / medians[1]).toFixed(2) + '×')
+    }
   })
 
   it('carries every 0.0.2 article and the full navigation hierarchy into 0.0.3', () => {
@@ -42,7 +96,7 @@ describe('versioned VelaMQ documentation', () => {
     }
     const navigation = latest.groups.flatMap(group => group.entries)
       .filter(entry => entry.type === 'doc').map(entry => entry.id)
-    for (const id of ['previous/release-notes', 'previous/upgrade', 'performance-recovery', 'offline-local', 'outbox']) {
+    for (const id of ['previous/release-notes', 'previous/upgrade', 'performance-recovery', 'vs-emqx', 'offline-local', 'outbox']) {
       expect(navigation.filter(item => item === id), id).toHaveLength(1)
     }
     expect(latest.groups.find(group => group.title === '版本与升级')?.entries)
@@ -62,6 +116,10 @@ describe('versioned VelaMQ documentation', () => {
   it('uses the matching ZIP for all five 0.0.3 platforms across download and installation pages', () => {
     const docs = getVelaMQDocs('zh', 'v0.0.3').documents
     const downloads = JSON.stringify(docs['install/package'].blocks)
+    expect(downloads).toContain('TOKIO_WORKER_THREADS')
+    expect(downloads).toContain('../vs-emqx.md')
+    expect(JSON.stringify(getVelaMQDocs('zh', 'v0.0.2').documents['install/package'].blocks))
+      .not.toContain('../vs-emqx.md')
     for (const [os, platform] of [
       ['linux', 'linux-musl-x86_64'], ['linux', 'linux-musl-aarch64'],
       ['macos', 'macos-aarch64'], ['macos', 'macos-x86_64'], ['windows', 'windows-x86_64'],
@@ -217,6 +275,10 @@ describe('versioned VelaMQ documentation', () => {
         for (const match of text.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
           const href = match[1].split('#')[0]
           if (!href || /^(?:https?:|mailto:)/.test(href)) continue
+          if (href.startsWith('./velamq-docs/performance/')) {
+            expect(existsSync(resolve('public', href)), href).toBe(true)
+            continue
+          }
           const target = posix.resolve('/', posix.dirname(doc.id), href).slice(1)
             .replace(/\.mdx?$/, '').replace(/\/$/, '')
           expect(Object.hasOwn(documents, target), `${doc.id} -> ${href}`).toBe(true)

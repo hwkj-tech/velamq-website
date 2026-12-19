@@ -295,7 +295,7 @@ const renderInlineText = (
               {label}
             </button>
           ) : (
-            <a href={href} key={key} download={href.startsWith('./velamq-bench/') || undefined}>
+            <a href={href} key={key} download={href.startsWith('./velamq-bench/') || href.startsWith('./velamq-docs/performance/') || undefined}>
               {label}
             </a>
           ),

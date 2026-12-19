@@ -1,0 +1,4 @@
+c00c9bda20a63716f127de65d7d942345b4cb4e62fb0563c075aaafca903d2c7  velamqd-0.0.3-linux-musl-aarch64.zip
+477b7cfe7fe9670243db7bb7e0ee54a10ed59f323d8096987f485885848379b9  velamq-mtls-0.0.3.zip
+1202827c59c7a81eba75116040ec02d4192d2f5bf13c9edf0b99d4e81cbcce8c  emqx-5.8.9-debian12-arm64.tar.gz
+7a70f43964f8b67fce025d77ca5244bd66c3cbf015ab2547f4fd1c708093ace8  emqx-enterprise-5.10.6-debian12-arm64.tar.gz

@@ -7,6 +7,22 @@ import { getVelaMQDocs } from './velamqDocVersions'
 afterEach(() => { cleanup(); window.location.hash = ''; localStorage.clear() })
 
 describe('VelaMQ versioned navigation', () => {
+  it('opens the comparison from release notes, shares its route and downloads the evidence', () => {
+    window.history.replaceState(null, '', '#docs/velamq/v0.0.3/release-notes')
+    render(<App />)
+    const title = 'VelaMQ vs EMQX 性能实测'
+    fireEvent.click(screen.getByText(title, { selector: '.docs-inline-link' }))
+    expect(window.location.hash).toBe('#docs/velamq/v0.0.3/vs-emqx')
+    cleanup()
+    localStorage.setItem('hannet-locale', 'en')
+    render(<App />)
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
+    const download = screen.getByRole('link', { name: '发行包逐轮数据' })
+    expect(download).toHaveAttribute('download')
+    expect(download.getAttribute('href')).toMatch(/^\.\/velamq-docs\/performance\/.*\/release\.csv$/)
+    expect(getVelaMQDocs('zh', 'v0.0.2').documents['vs-emqx']).toBeUndefined()
+  })
+
   it('opens the complete manual by default and restores a versioned article after reload and history navigation', () => {
     window.history.replaceState(null, '', '#docs')
     const latest = getVelaMQDocs('zh')

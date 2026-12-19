@@ -6,7 +6,7 @@ import { updateRuleGuides } from '../content/velamq/0.0.3/rule-updates.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const additions = Object.fromEntries(
-  ['release-notes', 'upgrade', 'outbox', 'offline-local', 'performance-recovery']
+  ['release-notes', 'upgrade', 'outbox', 'offline-local', 'performance-recovery', 'vs-emqx']
     .map(id => [id, readDocument(root, '0.0.3', id)]),
 )
 const { documents, groups } = structuredClone(catalogV002)
@@ -41,6 +41,12 @@ versioning.blocks = versioning.blocks.map(block => {
   return block
 })
 
+const packages = documents['install/package'].blocks
+packages.splice(packages.findIndex(block => block.type === 'table') + 1, 0, {
+  type: 'paragraph',
+  text: 'Linux musl 和 macOS 包启动时按进程可用的 CPU 数自动选择工作线程。可在启动日志中查看 `Tokio runtime started` 的 `workers` 值，或设置 `TOKIO_WORKER_THREADS` 后重启服务。详见[各 CPU 档位的默认线程数与实测依据](../vs-emqx.md)。',
+})
+
 updateRuleGuides(documents, additions)
 Object.assign(documents, additions)
 for (const id of ['release-notes', 'upgrade']) {
@@ -55,7 +61,7 @@ for (const group of groups) {
     const retained = entry(item.id, item.depth)
     switch (item.id) {
       case 'upgrade':
-        return [retained, entry('performance-recovery')]
+        return [retained, entry('performance-recovery'), entry('vs-emqx')]
       case 'guide/rule-engine/reliability-outbox':
         return [retained, entry('outbox', item.depth + 1)]
       case 'guide/rule-engine/offline':

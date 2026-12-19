@@ -21,6 +21,8 @@ npm run build
 
 中文文档默认打开 [VelaMQ 0.0.3 完整手册](https://www.velamq.com/#docs/velamq/v0.0.3/release-notes)。0.0.3 继承了 0.0.2 的产品、安装部署、安全、数据源、规则引擎、集群和运维章节，并提供动作 Outbox、本地离线信箱、升级回退和性能验证指南。安装包及各平台命令见 [0.0.3 安装包下载](https://www.velamq.com/#docs/velamq/v0.0.3/install/package)。版本选择器保留 0.0.2 和 0.0.1 归档，英文手册沿用 0.0.1。
 
+[VelaMQ vs EMQX 性能实测](https://www.velamq.com/#docs/velamq/v0.0.3/vs-emqx) 的逐轮数据、图表和 SHA-256 校验文件位于 `public/velamq-docs/performance/v0.0.3/`。更新报告时，需同步更新图表和正文。测试会复算三节点吞吐中位数和倍率。
+
 0.0.3 新增文章位于 `content/velamq/0.0.3/zh/`，文档生成入口为 `scripts/build-velamq-v003-docs.mjs`。0.0.2 的 Markdown 和归档章节更新位于 `content/velamq/0.0.2/`，历史 0.0.1 内容在 `src/velamqDocs.ts`。修改文章后，在网站仓库生成版本数据并验证。
 
 ```bash

@@ -1,0 +1,133 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-iec104-points",
+      "projectId": "protocol-lab",
+      "name": "Iec104",
+      "protocol": "Iec104",
+      "points": [
+        {
+          "pointId": "pressure",
+          "semanticId": "lab.pressure",
+          "address": {"kind": "iec104_ioa", "value": "1:1001"},
+          "valueType": "Float",
+          "access": "read_only",
+          "unit": null,
+          "intervalMs": 3000
+        },
+        {
+          "pointId": "running",
+          "semanticId": "lab.running",
+          "address": {"kind": "iec104_ioa", "value": "1:1002"},
+          "valueType": "Boolean",
+          "access": "read_only",
+          "unit": null,
+          "intervalMs": 3000
+        }
+      ]
+    }
+  ],
+  "product": {"productId": "lab-iec104", "projectId": "protocol-lab", "name": "Iec104", "productType": "sensor"},
+  "version": {
+    "version": "iec104-v1",
+    "pointSetIds": ["lab-iec104-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [
+      {
+        "connection_id": "iec104",
+        "protocol": "Iec104",
+        "endpoint": "127.0.0.1:12404",
+        "iec104": {"cp56TimeZoneOffsetMinutes": 0}
+      }
+    ],
+    "collectionTasks": [
+      {
+        "task_id": "poll",
+        "device_id": "node",
+        "point_ids": ["pressure", "running"],
+        "interval_ms": 3000,
+        "enabled": true
+      }
+    ],
+    "dataConfigs": [
+      {
+        "config_id": "lab-iec104",
+        "name": "Iec104",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "iec104",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "pressure",
+            "semantic_id": "lab.pressure",
+            "address": {"kind": "iec104_ioa", "value": "1:1001"},
+            "value_type": "Float",
+            "unit": null,
+            "json_field": "pressure"
+          },
+          {
+            "point_id": "running",
+            "semantic_id": "lab.running",
+            "address": {"kind": "iec104_ioa", "value": "1:1002"},
+            "value_type": "Boolean",
+            "unit": null,
+            "json_field": "running"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {"node_id": "in-pressure", "kind": "Point", "label": "pressure", "ref_id": "pressure", "x": 50, "y": 40},
+            {"node_id": "in-running", "kind": "Point", "label": "running", "ref_id": "running", "x": 50, "y": 150},
+            {"node_id": "merge", "kind": "Algorithm", "label": "Merge", "ref_id": "merge_points", "x": 320, "y": 95},
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/iec104",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [
+            {
+              "edge_id": "join-pressure",
+              "from": "in-pressure",
+              "from_port": "value",
+              "to": "merge",
+              "to_port": "input"
+            },
+            {"edge_id": "join-running", "from": "in-running", "from_port": "value", "to": "merge", "to_port": "input"},
+            {"edge_id": "publish", "from": "merge", "from_port": "output", "to": "mqtt", "to_port": "payload"}
+          ]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/iec104",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/iec104",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {
+    "edgeId": "edge-dev",
+    "projectId": "protocol-lab",
+    "productId": "lab-iec104",
+    "desiredVersion": "iec104-v1"
+  }
+}

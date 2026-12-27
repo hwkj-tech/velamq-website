@@ -1,0 +1,98 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-dlt645-points",
+      "projectId": "protocol-lab",
+      "name": "Dlt645",
+      "protocol": "Dlt645",
+      "points": [
+        {
+          "pointId": "voltage_a",
+          "semanticId": "lab.voltage_a",
+          "address": {"kind": "dlt645_address", "value": "123456789012:02010100:1:2"},
+          "valueType": "Float",
+          "access": "read_only",
+          "unit": "V",
+          "intervalMs": 3000
+        }
+      ]
+    }
+  ],
+  "product": {"productId": "lab-dlt645", "projectId": "protocol-lab", "name": "Dlt645", "productType": "sensor"},
+  "version": {
+    "version": "dlt645-v1",
+    "pointSetIds": ["lab-dlt645-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [
+      {
+        "connection_id": "dlt645",
+        "protocol": "Dlt645",
+        "endpoint": "/dev/ttyUSB0",
+        "serial": {"port": "/dev/ttyUSB0", "baud_rate": 2400, "data_bits": 8, "parity": "even", "stop_bits": 1}
+      }
+    ],
+    "collectionTasks": [
+      {"task_id": "poll", "device_id": "node", "point_ids": ["voltage_a"], "interval_ms": 3000, "enabled": true}
+    ],
+    "dataConfigs": [
+      {
+        "config_id": "lab-dlt645",
+        "name": "Dlt645",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "dlt645",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "voltage_a",
+            "semantic_id": "lab.voltage_a",
+            "address": {"kind": "dlt645_address", "value": "123456789012:02010100:1:2"},
+            "value_type": "Float",
+            "unit": "V",
+            "json_field": "voltage_a"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {"node_id": "in-voltage_a", "kind": "Point", "label": "voltage_a", "ref_id": "voltage_a", "x": 50, "y": 40},
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/dlt645",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [{"edge_id": "publish", "from": "in-voltage_a", "from_port": "value", "to": "mqtt", "to_port": "payload"}]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/dlt645",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/dlt645",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {
+    "edgeId": "edge-dev",
+    "projectId": "protocol-lab",
+    "productId": "lab-dlt645",
+    "desiredVersion": "dlt645-v1"
+  }
+}

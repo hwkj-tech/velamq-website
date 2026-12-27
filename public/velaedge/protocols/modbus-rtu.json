@@ -1,0 +1,104 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-modbus-rtu-points",
+      "projectId": "protocol-lab",
+      "name": "ModbusRtu",
+      "protocol": "ModbusRtu",
+      "points": [
+        {
+          "pointId": "voltage",
+          "semanticId": "lab.voltage",
+          "address": {
+            "kind": "holding_register",
+            "value": "1:40001",
+            "modbus": {"encoding": "u16", "byteOrder": "big_endian", "wordOrder": "high_word_first", "scale": 1, "offset": 0}
+          },
+          "valueType": "Integer",
+          "access": "read_only",
+          "unit": "V",
+          "intervalMs": 3000
+        }
+      ]
+    }
+  ],
+  "product": {"productId": "lab-modbus-rtu", "projectId": "protocol-lab", "name": "ModbusRtu", "productType": "sensor"},
+  "version": {
+    "version": "modbus-rtu-v1",
+    "pointSetIds": ["lab-modbus-rtu-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [
+      {
+        "connection_id": "modbus-rtu",
+        "protocol": "ModbusRtu",
+        "endpoint": "/dev/ttyUSB0",
+        "serial": {"port": "/dev/ttyUSB0", "baud_rate": 9600, "data_bits": 8, "parity": "none", "stop_bits": 1}
+      }
+    ],
+    "collectionTasks": [{"task_id": "poll", "device_id": "node", "point_ids": ["voltage"], "interval_ms": 3000, "enabled": true}],
+    "dataConfigs": [
+      {
+        "config_id": "lab-modbus-rtu",
+        "name": "ModbusRtu",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "modbus-rtu",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "voltage",
+            "semantic_id": "lab.voltage",
+            "address": {
+              "kind": "holding_register",
+              "value": "1:40001",
+              "modbus": {"encoding": "u16", "byteOrder": "big_endian", "wordOrder": "high_word_first", "scale": 1, "offset": 0}
+            },
+            "value_type": "Integer",
+            "unit": "V",
+            "json_field": "voltage"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {"node_id": "in-voltage", "kind": "Point", "label": "voltage", "ref_id": "voltage", "x": 50, "y": 40},
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/modbus-rtu",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [{"edge_id": "publish", "from": "in-voltage", "from_port": "value", "to": "mqtt", "to_port": "payload"}]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/modbus-rtu",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/modbus-rtu",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {
+    "edgeId": "edge-dev",
+    "projectId": "protocol-lab",
+    "productId": "lab-modbus-rtu",
+    "desiredVersion": "modbus-rtu-v1"
+  }
+}

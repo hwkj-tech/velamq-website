@@ -1,6 +1,6 @@
 import type { Locale } from './content'
 import type { VelaMQDocsCatalog } from './velamqDocs'
-import { edgeDocuments } from './velaedgeDocs.generated'
+import { edgeDocuments, industrialProtocols, labProtocols } from './velaedgeDocs.generated'
 
 export const createVelaEdgeDocsCatalog = (locale: Locale): VelaMQDocsCatalog => {
   const isZh = locale === 'zh'
@@ -34,7 +34,9 @@ export const createVelaEdgeDocsCatalog = (locale: Locale): VelaMQDocsCatalog => 
       },
     ],
     groups: [
-      group(isZh ? '快速了解' : 'Get started', ['overview', 'quickstart', 'lab', 'architecture', 'capabilities']),
+      group(isZh ? '快速了解' : 'Get started', ['overview', 'quickstart', 'lab', 'architecture']),
+      group(isZh ? '工业协议配置' : 'Industrial protocol setup', ['capabilities', 'protocol-lab', ...industrialProtocols]),
+      group(isZh ? '实验室协议' : 'Lab protocols', labProtocols),
       group(isZh ? '采集与上报' : 'Collection and delivery', ['point-sets', 'flows', 'enrollment']),
       group(isZh ? '监控与排障' : 'Monitoring and diagnostics', ['monitoring', 'runtime', 'troubleshooting']),
     ],

@@ -255,6 +255,8 @@ const resolveStaticAsset = (src: string) => {
   return `${normalizedBase}${normalizedSrc}`
 }
 
+const downloadPaths = ['./velamq-bench/', './velamq-docs/performance/', './velaedge/protocols/']
+
 const renderInlineText = (
   text: string,
   currentDocument: VelaMQDocDocument,
@@ -295,7 +297,7 @@ const renderInlineText = (
               {label}
             </button>
           ) : (
-            <a href={href} key={key} download={href.startsWith('./velamq-bench/') || href.startsWith('./velamq-docs/performance/') || undefined}>
+            <a href={href} key={key} download={downloadPaths.some(path => href.startsWith(path)) || undefined}>
               {label}
             </a>
           ),
@@ -354,10 +356,12 @@ const renderDocsBlock = (
           <code>{block.code}</code>
         </pre>
       )
-    case 'table':
+    case 'table': {
+      const edgeTable = docsCatalog.productName === 'VelaEdge'
+      const stackColumns = edgeTable && block.headers.length > 2
       return (
         <div className="docs-table-wrap" key={`${currentDocument.id}-${block.headers.join('-')}`}>
-          <table>
+          <table className={edgeTable ? 'edge-table' : undefined}>
             <thead>
               <tr>
                 {block.headers.map((header) => (
@@ -369,7 +373,14 @@ const renderDocsBlock = (
               {block.rows.map((row, rowIndex) => (
                 <tr key={`${currentDocument.id}-row-${rowIndex}`}>
                   {row.map((cell, cellIndex) => (
-                    <td key={`${currentDocument.id}-cell-${rowIndex}-${cellIndex}`}>{renderInline(cell)}</td>
+                    <td key={`${currentDocument.id}-cell-${rowIndex}-${cellIndex}`}>
+                      {stackColumns ? (
+                        <>
+                          <span className="edge-table-label" aria-hidden="true">{renderInline(block.headers[cellIndex])}</span>
+                          <span>{renderInline(cell)}</span>
+                        </>
+                      ) : renderInline(cell)}
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -377,6 +388,7 @@ const renderDocsBlock = (
           </table>
         </div>
       )
+    }
     case 'image':
       if (docsCatalog.productName === 'VelaEdge') {
         return (
@@ -628,14 +640,28 @@ function App() {
     }
   }
 
-  const selectDocsProduct = (product: ProductId) => {
+  const selectDocsProduct = (product: ProductId, topic?: string) => {
     const nextCatalog = docsCatalogs[product]
-    navigate(docsHash(product, nextCatalog.versions[0].id, nextCatalog.defaultDocumentId))
+    navigate(docsHash(product, nextCatalog.versions[0].id, topic ?? nextCatalog.defaultDocumentId))
     document.getElementById('top')?.scrollIntoView?.({ block: 'start' })
     setExpandedDocsBranches([])
     setDocsSearchQuery('')
     setIsDocsMenuOpen(false)
   }
+
+  const productDocLink = (label: string, topic = docsCatalogs[selectedProduct.id].defaultDocumentId) => (
+    <a
+      className="docs-inline-link"
+      href={docsHash(selectedProduct.id, docsCatalogs[selectedProduct.id].versions[0].id, topic)}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        selectDocsProduct(selectedProduct.id, topic)
+      }}
+    >
+      {label}
+    </a>
+  )
 
   const selectDocsTopic = (topicId: string) => {
     navigate(docsHash(activeDocsProduct, selectedDocsVersion.id, topicId))
@@ -939,21 +965,13 @@ function App() {
                   {selectedProduct.tags.map((tag) => (
                     <span key={tag}>{tag}</span>
                   ))}
-                  {(selectedProduct.id === 'velamq-bench' || selectedProduct.id === 'velaedge') && (
-                    <a
-                      className="docs-inline-link"
-                      href={docsHash(selectedProduct.id, docsCatalogs[selectedProduct.id].versions[0].id, docsCatalogs[selectedProduct.id].defaultDocumentId)}
-                      onClick={(event) => {
-                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-                        event.preventDefault()
-                        selectDocsProduct(selectedProduct.id)
-                      }}
-                    >
-                      {selectedProduct.id === 'velaedge'
-                        ? (locale === 'zh' ? '查看 VelaEdge 手册' : 'Open VelaEdge manual')
-                        : (locale === 'zh' ? '查看压测手册' : 'Open Bench manual')}
-                    </a>
+                  {selectedProduct.id === 'velaedge' && (
+                    <>
+                      {productDocLink(locale === 'zh' ? '工业协议配置指南' : 'Industrial protocol guides', 'capabilities')}
+                      {productDocLink(locale === 'zh' ? '查看 VelaEdge 手册' : 'Open VelaEdge manual')}
+                    </>
                   )}
+                  {selectedProduct.id === 'velamq-bench' && productDocLink(locale === 'zh' ? '查看压测手册' : 'Open Bench manual')}
                 </div>
                 {selectedProduct.id === 'velaedge' && (
                   <div className="edge-showcase">

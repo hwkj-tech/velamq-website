@@ -104,7 +104,7 @@ export const translations = {
         label: '云边协同产品 · 开发中',
         summary: '云边协同设备智能平台',
         text: '在 Cloud 批量配置点位、编排采集流程，用独立的 Runtime 采集和处理数据，再通过 MQTT 上报到 VelaMQ。监控大屏支持快照回看和离线故障演练。',
-        tags: ['工业协议', '可视化编排', '链路诊断'],
+        tags: ['可视化编排', '链路诊断'],
       },
     ],
     capabilities: [
@@ -611,7 +611,7 @@ export const translations = {
         label: 'Cloud-edge product · In development',
         summary: 'Cloud-edge device intelligence platform',
         text: 'Configure points in batches and build flows in Cloud. A standalone Runtime collects, processes and publishes data to VelaMQ over MQTT. Review snapshots or simulate faults on the monitoring wall.',
-        tags: ['Industrial protocols', 'Visual flows', 'Diagnostics'],
+        tags: ['Visual flows', 'Diagnostics'],
       },
     ],
     capabilities: [

@@ -1,0 +1,120 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-opc-ua-points",
+      "projectId": "protocol-lab",
+      "name": "OpcUa",
+      "protocol": "OpcUa",
+      "points": [
+        {
+          "pointId": "server_time",
+          "semanticId": "lab.server_time",
+          "address": {"kind": "node_id", "value": "i=2258"},
+          "valueType": "Text",
+          "access": "read_only",
+          "unit": null,
+          "intervalMs": 3000
+        }
+      ]
+    }
+  ],
+  "product": {"productId": "lab-opc-ua", "projectId": "protocol-lab", "name": "OpcUa", "productType": "sensor"},
+  "version": {
+    "version": "opc-ua-v1",
+    "pointSetIds": ["lab-opc-ua-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [
+      {
+        "connection_id": "opc-ua",
+        "protocol": "OpcUa",
+        "endpoint": "opc.tcp://127.0.0.1:4840/",
+        "opc_ua": {
+          "securityPolicy": "none",
+          "messageSecurityMode": "none",
+          "authMode": "anonymous",
+          "pkiDir": "./data/opcua-pki",
+          "trustServerCerts": false,
+          "verifyServerCerts": true
+        }
+      }
+    ],
+    "collectionTasks": [
+      {
+        "task_id": "poll",
+        "device_id": "node",
+        "point_ids": ["server_time"],
+        "interval_ms": 3000,
+        "enabled": true
+      }
+    ],
+    "dataConfigs": [
+      {
+        "config_id": "lab-opc-ua",
+        "name": "OpcUa",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "opc-ua",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "server_time",
+            "semantic_id": "lab.server_time",
+            "address": {"kind": "node_id", "value": "i=2258"},
+            "value_type": "Text",
+            "unit": null,
+            "json_field": "server_time"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {
+              "node_id": "in-server_time",
+              "kind": "Point",
+              "label": "server_time",
+              "ref_id": "server_time",
+              "x": 50,
+              "y": 40
+            },
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/opc-ua",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [
+            {"edge_id": "publish", "from": "in-server_time", "from_port": "value", "to": "mqtt", "to_port": "payload"}
+          ]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/opc-ua",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/opc-ua",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {
+    "edgeId": "edge-dev",
+    "projectId": "protocol-lab",
+    "productId": "lab-opc-ua",
+    "desiredVersion": "opc-ua-v1"
+  }
+}

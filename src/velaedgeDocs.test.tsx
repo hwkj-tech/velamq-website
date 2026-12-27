@@ -1,9 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from './App'
 import { createVelaEdgeDocsCatalog } from './velaedgeDocs'
+import { industrialProtocols, labProtocols } from './velaedgeDocs.generated'
 
 afterEach(() => {
   cleanup()
@@ -43,6 +44,71 @@ describe('VelaEdge development manual', () => {
     for (const scene of ['cloud', 'bind', 'flow', 'edges', 'status', 'monitor', 'runtime', 'protocol', 'mqtt']) {
       expect(screenshots.has(`velaedge/ve-${scene}-${locale}.png`)).toBe(true)
     }
+  })
+
+  it('keeps every protocol download aligned with both guides and its read-only flow', () => {
+    const directory = 'public/velaedge/protocols'
+    const protocols = [...industrialProtocols, ...labProtocols]
+    expect(readdirSync(directory).filter(name => name.endsWith('.json')).sort())
+      .toEqual(protocols.map(id => id + '.json').sort())
+    const types = new Set<string>()
+    for (const id of protocols) {
+      const { pointSets, version, binding } = JSON.parse(readFileSync(join(directory, id + '.json'), 'utf8'))
+      const [set] = pointSets
+      const [connection] = version.protocolConnections
+      const [flow] = version.dataConfigs
+      const [sink] = version.mqttUplinks
+      types.add(connection.protocol)
+      expect(set.protocol).toBe(connection.protocol)
+      expect(version.pointSetIds).toEqual([set.pointSetId])
+      expect(binding).toMatchObject({ edgeId: 'edge-dev', desiredVersion: version.version })
+      expect(version.commandFlows).toEqual([])
+      expect(flow.protocol_connection_id).toBe(connection.connection_id)
+      expect(flow.points).toHaveLength(set.points.length)
+      expect(set.points.length).toBeGreaterThan(0)
+      expect(sink.broker).toBe('mqtt://127.0.0.1:18992')
+      const topic = 'lab/{edge_id}/' + id
+      expect(flow.publish).toMatchObject({ sink_id: sink.sink_id, topic_template: topic, qos: 1 })
+      expect(flow.visual_graph.nodes).toContainEqual(expect.objectContaining({ kind: 'Mqtt', ref_id: topic }))
+      for (const point of set.points) {
+        expect(point.access).toBe('read_only')
+        expect(flow.points).toContainEqual(expect.objectContaining({
+          point_id: point.pointId, address: point.address, value_type: point.valueType, json_field: point.pointId,
+        }))
+      }
+      for (const locale of ['zh', 'en'] as const) {
+        const { documents } = createVelaEdgeDocsCatalog(locale)
+        expect(readFileSync(documents.capabilities.sourcePath, 'utf8')).toContain(`](${id}.md)`)
+        const guide = readFileSync(documents[id].sourcePath, 'utf8')
+        expect(guide).toContain(`](./velaedge/protocols/${id}.json)`)
+        expect(guide).toContain(topic.replace('{edge_id}', binding.edgeId))
+        if (connection.endpoint) expect(guide).toContain(connection.endpoint)
+        for (const point of set.points) {
+          expect(guide).toContain(point.pointId)
+          if (point.address.kind !== 'custom_serial_frame') expect(guide).toContain(point.address.value)
+        }
+      }
+    }
+    expect(types.size).toBe(16)
+  })
+
+  it('opens protocol guides from the product page, search and mobile picker', () => {
+    window.history.replaceState(null, '', '#product')
+    render(<App />)
+    fireEvent.click(screen.getByRole('tab', { name: 'VelaEdge' }))
+    fireEvent.click(screen.getByRole('link', { name: '工业协议配置指南' }))
+    expect(window.location.hash).toBe('#docs/velaedge/v0.1.0/capabilities')
+    fireEvent.click(within(screen.getByRole('article')).getByRole('button', { name: 'Siemens S7' }))
+    expect(screen.getByRole('link', { name: '下载 siemens-s7.json' })).toHaveAttribute('download')
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'CIO0.0' } })
+    fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', { name: /Omron FINS/ }))
+    expect(window.location.hash).toBe('#docs/velaedge/v0.1.0/omron-fins')
+    fireEvent.click(screen.getByRole('button', { name: '语言: 中文' }))
+    fireEvent.click(screen.getByRole('option', { name: 'English' }))
+    expect(screen.getByRole('link', { name: 'Download omron-fins.json' })).toHaveAttribute('href', './velaedge/protocols/omron-fins.json')
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'can' } })
+    expect(window.location.hash).toBe('#docs/velaedge/v0.1.0/can')
+    expect(screen.getByText('std:0x123:0:u16le')).toBeInTheDocument()
   })
 
   it('opens the overview screenshot and resets the zoom after closing', () => {

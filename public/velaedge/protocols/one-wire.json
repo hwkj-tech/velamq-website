@@ -1,0 +1,98 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-one-wire-points",
+      "projectId": "protocol-lab",
+      "name": "OneWire",
+      "protocol": "OneWire",
+      "points": [
+        {
+          "pointId": "probe_temp",
+          "semanticId": "lab.probe_temp",
+          "address": {"kind": "w1_temperature", "value": "28-00000abc1234"},
+          "valueType": "Float",
+          "access": "read_only",
+          "unit": "°C",
+          "intervalMs": 3000
+        }
+      ]
+    }
+  ],
+  "product": {"productId": "lab-one-wire", "projectId": "protocol-lab", "name": "OneWire", "productType": "sensor"},
+  "version": {
+    "version": "one-wire-v1",
+    "pointSetIds": ["lab-one-wire-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [{"connection_id": "one-wire", "protocol": "OneWire", "endpoint": "/sys/bus/w1/devices"}],
+    "collectionTasks": [
+      {"task_id": "poll", "device_id": "node", "point_ids": ["probe_temp"], "interval_ms": 3000, "enabled": true}
+    ],
+    "dataConfigs": [
+      {
+        "config_id": "lab-one-wire",
+        "name": "OneWire",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "one-wire",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "probe_temp",
+            "semantic_id": "lab.probe_temp",
+            "address": {"kind": "w1_temperature", "value": "28-00000abc1234"},
+            "value_type": "Float",
+            "unit": "°C",
+            "json_field": "probe_temp"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {
+              "node_id": "in-probe_temp",
+              "kind": "Point",
+              "label": "probe_temp",
+              "ref_id": "probe_temp",
+              "x": 50,
+              "y": 40
+            },
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/one-wire",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [{"edge_id": "publish", "from": "in-probe_temp", "from_port": "value", "to": "mqtt", "to_port": "payload"}]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/one-wire",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/one-wire",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {
+    "edgeId": "edge-dev",
+    "projectId": "protocol-lab",
+    "productId": "lab-one-wire",
+    "desiredVersion": "one-wire-v1"
+  }
+}

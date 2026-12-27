@@ -30,5 +30,6 @@ cargo run --locked -p cloud-api
 本机示例默认使用演示数据，管理接口未启用鉴权。仅在隔离的本机环境试用，勿直接暴露到公网。Cloud 和 Runtime 都不会自动启动 MQTT Broker 或现场设备。
 
 - 了解三个端口的用途，见[云边端架构](architecture.md)。
+- 按[工业协议配置指南](capabilities.md)选择协议并建点，或[导入独立实验示例](protocol-lab.md)。
 - 启动并检查独立进程，见[Runtime 本机诊断](runtime.md)。
 - 部署前按[部署指南](https://github.com/hwkj-tech/velaedge/blob/04212753ea9e8a53acaf8ec2a438418c1ad33863/docs/deployment.md)配置鉴权、加密连接及持久化目录。

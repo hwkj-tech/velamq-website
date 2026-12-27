@@ -1,0 +1,169 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-omron-fins-points",
+      "projectId": "protocol-lab",
+      "name": "OmronFins",
+      "protocol": "OmronFins",
+      "points": [
+        {
+          "pointId": "counter",
+          "semanticId": "lab.counter",
+          "address": {"kind": "fins_address", "value": "D100"},
+          "valueType": "Integer",
+          "access": "read_only",
+          "unit": null,
+          "intervalMs": 3000
+        },
+        {
+          "pointId": "temperature",
+          "semanticId": "lab.temperature",
+          "address": {"kind": "fins_address", "value": "D102"},
+          "valueType": "Float",
+          "access": "read_only",
+          "unit": "°C",
+          "intervalMs": 3000
+        },
+        {
+          "pointId": "running",
+          "semanticId": "lab.running",
+          "address": {"kind": "fins_address", "value": "CIO0.0"},
+          "valueType": "Boolean",
+          "access": "read_only",
+          "unit": null,
+          "intervalMs": 3000
+        }
+      ]
+    }
+  ],
+  "product": {"productId": "lab-omron-fins", "projectId": "protocol-lab", "name": "OmronFins", "productType": "sensor"},
+  "version": {
+    "version": "omron-fins-v1",
+    "pointSetIds": ["lab-omron-fins-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [
+      {
+        "connection_id": "omron-fins",
+        "protocol": "OmronFins",
+        "endpoint": "fins://127.0.0.1:19600",
+        "omron_fins": {
+          "transport": "tcp",
+          "sourceNetwork": 0,
+          "sourceNode": 0,
+          "sourceUnit": 0,
+          "destinationNetwork": 0,
+          "destinationNode": 0,
+          "destinationUnit": 0,
+          "timeoutMs": 2000,
+          "wordOrder": "low_word_first"
+        }
+      }
+    ],
+    "collectionTasks": [
+      {
+        "task_id": "poll",
+        "device_id": "node",
+        "point_ids": ["counter", "temperature", "running"],
+        "interval_ms": 3000,
+        "enabled": true
+      }
+    ],
+    "dataConfigs": [
+      {
+        "config_id": "lab-omron-fins",
+        "name": "OmronFins",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "omron-fins",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "counter",
+            "semantic_id": "lab.counter",
+            "address": {"kind": "fins_address", "value": "D100"},
+            "value_type": "Integer",
+            "unit": null,
+            "json_field": "counter"
+          },
+          {
+            "point_id": "temperature",
+            "semantic_id": "lab.temperature",
+            "address": {"kind": "fins_address", "value": "D102"},
+            "value_type": "Float",
+            "unit": "°C",
+            "json_field": "temperature"
+          },
+          {
+            "point_id": "running",
+            "semantic_id": "lab.running",
+            "address": {"kind": "fins_address", "value": "CIO0.0"},
+            "value_type": "Boolean",
+            "unit": null,
+            "json_field": "running"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {"node_id": "in-counter", "kind": "Point", "label": "counter", "ref_id": "counter", "x": 50, "y": 40},
+            {
+              "node_id": "in-temperature",
+              "kind": "Point",
+              "label": "temperature",
+              "ref_id": "temperature",
+              "x": 50,
+              "y": 150
+            },
+            {"node_id": "in-running", "kind": "Point", "label": "running", "ref_id": "running", "x": 50, "y": 260},
+            {"node_id": "merge", "kind": "Algorithm", "label": "Merge", "ref_id": "merge_points", "x": 320, "y": 95},
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/omron-fins",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [
+            {"edge_id": "join-counter", "from": "in-counter", "from_port": "value", "to": "merge", "to_port": "input"},
+            {
+              "edge_id": "join-temperature",
+              "from": "in-temperature",
+              "from_port": "value",
+              "to": "merge",
+              "to_port": "input"
+            },
+            {"edge_id": "join-running", "from": "in-running", "from_port": "value", "to": "merge", "to_port": "input"},
+            {"edge_id": "publish", "from": "merge", "from_port": "output", "to": "mqtt", "to_port": "payload"}
+          ]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/omron-fins",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/omron-fins",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {
+    "edgeId": "edge-dev",
+    "projectId": "protocol-lab",
+    "productId": "lab-omron-fins",
+    "desiredVersion": "omron-fins-v1"
+  }
+}

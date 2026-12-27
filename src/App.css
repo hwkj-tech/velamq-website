@@ -8356,6 +8356,49 @@ h4.docs-doc-heading {
   border-bottom: 0;
 }
 
+.edge-table-label {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  .docs-table-wrap table.edge-table {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .edge-table:has(.edge-table-label) thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .edge-table:has(.edge-table-label) tbody,
+  .edge-table:has(.edge-table-label) tr {
+    display: block;
+  }
+
+  .edge-table tr:has(.edge-table-label) {
+    padding: 9px 14px;
+    border-top: 1px solid rgba(148, 255, 229, 0.16);
+  }
+
+  .edge-table tr:first-child {
+    border-top: 0;
+  }
+
+  .edge-table td:has(.edge-table-label) {
+    display: grid;
+    grid-template-columns: 35% minmax(0, 1fr);
+    gap: 12px;
+    padding: 4px 0;
+    border: 0;
+  }
+
+  .edge-table-label {
+    display: block;
+    color: rgba(215, 230, 226, 0.63);
+  }
+}
+
 .docs-media {
   margin: 22px 0 8px;
 }

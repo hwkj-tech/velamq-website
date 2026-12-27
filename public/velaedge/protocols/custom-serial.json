@@ -1,0 +1,124 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-custom-serial-points",
+      "projectId": "protocol-lab",
+      "name": "CustomSerial",
+      "protocol": "CustomSerial",
+      "points": [
+        {
+          "pointId": "temperature",
+          "semanticId": "lab.temperature",
+          "address": {
+            "kind": "custom_serial_frame",
+            "value": "{\"schemaVersion\":2,\"frameEncoding\":\"raw\",\"requestHex\":\"10 02\",\"requestChecksum\":\"sum8\",\"responseChecksum\":\"sum8\",\"responsePrefixHex\":\"AA\",\"valueOffset\":1,\"valueEncoding\":\"u16_be\",\"scale\":0.1,\"offset\":0}"
+          },
+          "valueType": "Float",
+          "access": "read_only",
+          "unit": "°C",
+          "intervalMs": 3000
+        }
+      ]
+    }
+  ],
+  "product": {
+    "productId": "lab-custom-serial",
+    "projectId": "protocol-lab",
+    "name": "CustomSerial",
+    "productType": "sensor"
+  },
+  "version": {
+    "version": "custom-serial-v1",
+    "pointSetIds": ["lab-custom-serial-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [
+      {
+        "connection_id": "custom-serial",
+        "protocol": "CustomSerial",
+        "endpoint": "/dev/ttyUSB0",
+        "serial": {"port": "/dev/ttyUSB0", "baud_rate": 9600, "data_bits": 8, "parity": "none", "stop_bits": 1}
+      }
+    ],
+    "collectionTasks": [
+      {
+        "task_id": "poll",
+        "device_id": "node",
+        "point_ids": ["temperature"],
+        "interval_ms": 3000,
+        "enabled": true
+      }
+    ],
+    "dataConfigs": [
+      {
+        "config_id": "lab-custom-serial",
+        "name": "CustomSerial",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "custom-serial",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "temperature",
+            "semantic_id": "lab.temperature",
+            "address": {
+              "kind": "custom_serial_frame",
+              "value": "{\"schemaVersion\":2,\"frameEncoding\":\"raw\",\"requestHex\":\"10 02\",\"requestChecksum\":\"sum8\",\"responseChecksum\":\"sum8\",\"responsePrefixHex\":\"AA\",\"valueOffset\":1,\"valueEncoding\":\"u16_be\",\"scale\":0.1,\"offset\":0}"
+            },
+            "value_type": "Float",
+            "unit": "°C",
+            "json_field": "temperature"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {
+              "node_id": "in-temperature",
+              "kind": "Point",
+              "label": "temperature",
+              "ref_id": "temperature",
+              "x": 50,
+              "y": 40
+            },
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/custom-serial",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [
+            {"edge_id": "publish", "from": "in-temperature", "from_port": "value", "to": "mqtt", "to_port": "payload"}
+          ]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/custom-serial",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/custom-serial",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {
+    "edgeId": "edge-dev",
+    "projectId": "protocol-lab",
+    "productId": "lab-custom-serial",
+    "desiredVersion": "custom-serial-v1"
+  }
+}

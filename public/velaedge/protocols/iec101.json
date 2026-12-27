@@ -1,0 +1,120 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-iec101-points",
+      "projectId": "protocol-lab",
+      "name": "Iec101",
+      "protocol": "Iec101",
+      "points": [
+        {
+          "pointId": "breaker_closed",
+          "semanticId": "lab.breaker_closed",
+          "address": {"kind": "iec101_ioa", "value": "1:2:1001"},
+          "valueType": "Boolean",
+          "access": "read_only",
+          "unit": null,
+          "intervalMs": 3000
+        }
+      ]
+    }
+  ],
+  "product": {"productId": "lab-iec101", "projectId": "protocol-lab", "name": "Iec101", "productType": "sensor"},
+  "version": {
+    "version": "iec101-v1",
+    "pointSetIds": ["lab-iec101-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [
+      {
+        "connection_id": "iec101",
+        "protocol": "Iec101",
+        "endpoint": "/dev/ttyUSB0",
+        "iec101": {"cp56TimeZoneOffsetMinutes": 480},
+        "serial": {"port": "/dev/ttyUSB0", "baud_rate": 9600, "data_bits": 8, "parity": "even", "stop_bits": 1}
+      }
+    ],
+    "collectionTasks": [
+      {
+        "task_id": "poll",
+        "device_id": "node",
+        "point_ids": ["breaker_closed"],
+        "interval_ms": 3000,
+        "enabled": true
+      }
+    ],
+    "dataConfigs": [
+      {
+        "config_id": "lab-iec101",
+        "name": "Iec101",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "iec101",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "breaker_closed",
+            "semantic_id": "lab.breaker_closed",
+            "address": {"kind": "iec101_ioa", "value": "1:2:1001"},
+            "value_type": "Boolean",
+            "unit": null,
+            "json_field": "breaker_closed"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {
+              "node_id": "in-breaker_closed",
+              "kind": "Point",
+              "label": "breaker_closed",
+              "ref_id": "breaker_closed",
+              "x": 50,
+              "y": 40
+            },
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/iec101",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [
+            {
+              "edge_id": "publish",
+              "from": "in-breaker_closed",
+              "from_port": "value",
+              "to": "mqtt",
+              "to_port": "payload"
+            }
+          ]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/iec101",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/iec101",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {
+    "edgeId": "edge-dev",
+    "projectId": "protocol-lab",
+    "productId": "lab-iec101",
+    "desiredVersion": "iec101-v1"
+  }
+}

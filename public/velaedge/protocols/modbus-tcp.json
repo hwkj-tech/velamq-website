@@ -1,0 +1,134 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-modbus-tcp-points",
+      "projectId": "protocol-lab",
+      "name": "ModbusTcp",
+      "protocol": "ModbusTcp",
+      "points": [
+        {
+          "pointId": "pressure",
+          "semanticId": "lab.pressure",
+          "address": {
+            "kind": "holding_register",
+            "value": "1:40011",
+            "modbus": {"encoding": "f32", "byteOrder": "big_endian", "wordOrder": "high_word_first", "scale": 1, "offset": 0}
+          },
+          "valueType": "Float",
+          "access": "read_only",
+          "unit": "MPa",
+          "intervalMs": 3000
+        },
+        {
+          "pointId": "running",
+          "semanticId": "lab.running",
+          "address": {"kind": "coil", "value": "1:00001"},
+          "valueType": "Boolean",
+          "access": "read_only",
+          "unit": null,
+          "intervalMs": 3000
+        }
+      ]
+    }
+  ],
+  "product": {"productId": "lab-modbus-tcp", "projectId": "protocol-lab", "name": "ModbusTcp", "productType": "sensor"},
+  "version": {
+    "version": "modbus-tcp-v1",
+    "pointSetIds": ["lab-modbus-tcp-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [{"connection_id": "modbus-tcp", "protocol": "ModbusTcp", "endpoint": "tcp://127.0.0.1:15023"}],
+    "collectionTasks": [
+      {
+        "task_id": "poll",
+        "device_id": "node",
+        "point_ids": ["pressure", "running"],
+        "interval_ms": 3000,
+        "enabled": true
+      }
+    ],
+    "dataConfigs": [
+      {
+        "config_id": "lab-modbus-tcp",
+        "name": "ModbusTcp",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "modbus-tcp",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "pressure",
+            "semantic_id": "lab.pressure",
+            "address": {
+              "kind": "holding_register",
+              "value": "1:40011",
+              "modbus": {"encoding": "f32", "byteOrder": "big_endian", "wordOrder": "high_word_first", "scale": 1, "offset": 0}
+            },
+            "value_type": "Float",
+            "unit": "MPa",
+            "json_field": "pressure"
+          },
+          {
+            "point_id": "running",
+            "semantic_id": "lab.running",
+            "address": {"kind": "coil", "value": "1:00001"},
+            "value_type": "Boolean",
+            "unit": null,
+            "json_field": "running"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {"node_id": "in-pressure", "kind": "Point", "label": "pressure", "ref_id": "pressure", "x": 50, "y": 40},
+            {"node_id": "in-running", "kind": "Point", "label": "running", "ref_id": "running", "x": 50, "y": 150},
+            {"node_id": "merge", "kind": "Algorithm", "label": "Merge", "ref_id": "merge_points", "x": 320, "y": 95},
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/modbus-tcp",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [
+            {
+              "edge_id": "join-pressure",
+              "from": "in-pressure",
+              "from_port": "value",
+              "to": "merge",
+              "to_port": "input"
+            },
+            {"edge_id": "join-running", "from": "in-running", "from_port": "value", "to": "merge", "to_port": "input"},
+            {"edge_id": "publish", "from": "merge", "from_port": "output", "to": "mqtt", "to_port": "payload"}
+          ]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/modbus-tcp",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/modbus-tcp",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {
+    "edgeId": "edge-dev",
+    "projectId": "protocol-lab",
+    "productId": "lab-modbus-tcp",
+    "desiredVersion": "modbus-tcp-v1"
+  }
+}

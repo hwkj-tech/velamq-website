@@ -6,6 +6,8 @@ Configure points and rules in Cloud. A standalone Runtime reads devices, process
 
 Start with the Edge data pipeline. The protocol channel connects to the device, EdgeLink carries configuration and status, and the MQTT session connects to the broker. Even when all three are connected, check a subscriber for new messages.
 
+For connection settings, point addresses and downloadable examples, choose your device in the [industrial protocol guides](capabilities.md). Without hardware, try the [simulated protocol](simulated.md) to check delivery.
+
 ## From registers to JSON
 
 Suppose a dashboard needs seven pressure readings. [Configure seven pressure points](point-sets.md), convert the first decoded sample from `76.52` to `7.65 MPa` and copy the conversion to the other six. In the [collection flow](flows.md), connect all seven inputs to Merge points, then connect that node to one MQTT output.

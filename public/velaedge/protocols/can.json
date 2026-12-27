@@ -1,0 +1,115 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-can-points",
+      "projectId": "protocol-lab",
+      "name": "Can",
+      "protocol": "Can",
+      "points": [
+        {
+          "pointId": "rpm",
+          "semanticId": "lab.rpm",
+          "address": {"kind": "can_signal", "value": "std:0x123:0:u16le"},
+          "valueType": "Integer",
+          "access": "read_only",
+          "unit": "rpm",
+          "intervalMs": 3000
+        },
+        {
+          "pointId": "warning",
+          "semanticId": "lab.warning",
+          "address": {"kind": "can_signal", "value": "std:0x123:2:bit7"},
+          "valueType": "Boolean",
+          "access": "read_only",
+          "unit": null,
+          "intervalMs": 3000
+        }
+      ]
+    }
+  ],
+  "product": {"productId": "lab-can", "projectId": "protocol-lab", "name": "Can", "productType": "sensor"},
+  "version": {
+    "version": "can-v1",
+    "pointSetIds": ["lab-can-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [{"connection_id": "can", "protocol": "Can", "endpoint": "vcan0"}],
+    "collectionTasks": [
+      {
+        "task_id": "poll",
+        "device_id": "node",
+        "point_ids": ["rpm", "warning"],
+        "interval_ms": 3000,
+        "enabled": true
+      }
+    ],
+    "dataConfigs": [
+      {
+        "config_id": "lab-can",
+        "name": "Can",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "can",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "rpm",
+            "semantic_id": "lab.rpm",
+            "address": {"kind": "can_signal", "value": "std:0x123:0:u16le"},
+            "value_type": "Integer",
+            "unit": "rpm",
+            "json_field": "rpm"
+          },
+          {
+            "point_id": "warning",
+            "semantic_id": "lab.warning",
+            "address": {"kind": "can_signal", "value": "std:0x123:2:bit7"},
+            "value_type": "Boolean",
+            "unit": null,
+            "json_field": "warning"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {"node_id": "in-rpm", "kind": "Point", "label": "rpm", "ref_id": "rpm", "x": 50, "y": 40},
+            {"node_id": "in-warning", "kind": "Point", "label": "warning", "ref_id": "warning", "x": 50, "y": 150},
+            {"node_id": "merge", "kind": "Algorithm", "label": "Merge", "ref_id": "merge_points", "x": 320, "y": 95},
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/can",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [
+            {"edge_id": "join-rpm", "from": "in-rpm", "from_port": "value", "to": "merge", "to_port": "input"},
+            {"edge_id": "join-warning", "from": "in-warning", "from_port": "value", "to": "merge", "to_port": "input"},
+            {"edge_id": "publish", "from": "merge", "from_port": "output", "to": "mqtt", "to_port": "payload"}
+          ]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/can",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/can",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {"edgeId": "edge-dev", "projectId": "protocol-lab", "productId": "lab-can", "desiredVersion": "can-v1"}
+}

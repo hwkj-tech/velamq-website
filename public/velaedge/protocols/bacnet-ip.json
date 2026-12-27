@@ -1,0 +1,103 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-bacnet-ip-points",
+      "projectId": "protocol-lab",
+      "name": "BacnetIp",
+      "protocol": "BacnetIp",
+      "points": [
+        {
+          "pointId": "pressure",
+          "semanticId": "lab.pressure",
+          "address": {"kind": "bacnet_object_property", "value": "42:analog_input:1:present_value"},
+          "valueType": "Float",
+          "access": "read_only",
+          "unit": null,
+          "intervalMs": 3000
+        }
+      ]
+    }
+  ],
+  "product": {"productId": "lab-bacnet-ip", "projectId": "protocol-lab", "name": "BacnetIp", "productType": "sensor"},
+  "version": {
+    "version": "bacnet-ip-v1",
+    "pointSetIds": ["lab-bacnet-ip-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [
+      {
+        "connection_id": "bacnet-ip",
+        "protocol": "BacnetIp",
+        "endpoint": "127.0.0.1:14780",
+        "bacnet_ip": {
+          "bindAddress": "127.0.0.1",
+          "localPort": 0,
+          "apduTimeoutMs": 1500,
+          "apduRetries": 1,
+          "discoveryTimeoutMs": 1000,
+          "maxApduLength": 1476
+        }
+      }
+    ],
+    "collectionTasks": [{"task_id": "poll", "device_id": "node", "point_ids": ["pressure"], "interval_ms": 3000, "enabled": true}],
+    "dataConfigs": [
+      {
+        "config_id": "lab-bacnet-ip",
+        "name": "BacnetIp",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "bacnet-ip",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "pressure",
+            "semantic_id": "lab.pressure",
+            "address": {"kind": "bacnet_object_property", "value": "42:analog_input:1:present_value"},
+            "value_type": "Float",
+            "unit": null,
+            "json_field": "pressure"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {"node_id": "in-pressure", "kind": "Point", "label": "pressure", "ref_id": "pressure", "x": 50, "y": 40},
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/bacnet-ip",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [{"edge_id": "publish", "from": "in-pressure", "from_port": "value", "to": "mqtt", "to_port": "payload"}]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/bacnet-ip",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/bacnet-ip",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {
+    "edgeId": "edge-dev",
+    "projectId": "protocol-lab",
+    "productId": "lab-bacnet-ip",
+    "desiredVersion": "bacnet-ip-v1"
+  }
+}

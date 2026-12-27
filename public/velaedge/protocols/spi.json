@@ -1,0 +1,85 @@
+{
+  "project": {"projectId": "protocol-lab", "name": "Protocol lab", "environment": "test", "owner": "lab"},
+  "pointSets": [
+    {
+      "pointSetId": "lab-spi-points",
+      "projectId": "protocol-lab",
+      "name": "Spi",
+      "protocol": "Spi",
+      "points": [
+        {
+          "pointId": "battery",
+          "semanticId": "lab.battery",
+          "address": {"kind": "spi_adc", "value": "mcp3008:7"},
+          "valueType": "Float",
+          "access": "read_only",
+          "unit": "V",
+          "intervalMs": 3000,
+          "readTransforms": [{"kind": "linear", "factor": 0.00322265625, "offset": 0}, {"kind": "round", "decimals": 3}]
+        }
+      ]
+    }
+  ],
+  "product": {"productId": "lab-spi", "projectId": "protocol-lab", "name": "Spi", "productType": "sensor"},
+  "version": {
+    "version": "spi-v1",
+    "pointSetIds": ["lab-spi-points"],
+    "devices": [{"device_id": "node", "device_type": "sensor"}],
+    "protocolConnections": [{"connection_id": "spi", "protocol": "Spi", "endpoint": "/dev/spidev0.0"}],
+    "collectionTasks": [{"task_id": "poll", "device_id": "node", "point_ids": ["battery"], "interval_ms": 3000, "enabled": true}],
+    "dataConfigs": [
+      {
+        "config_id": "lab-spi",
+        "name": "Spi",
+        "enabled": true,
+        "device_id": "node",
+        "protocol_connection_id": "spi",
+        "collection": {"period_ms": 3000, "timeout_ms": 2500, "retry_count": 0},
+        "points": [
+          {
+            "point_id": "battery",
+            "semantic_id": "lab.battery",
+            "address": {"kind": "spi_adc", "value": "mcp3008:7"},
+            "value_type": "Float",
+            "unit": "V",
+            "json_field": "battery"
+          }
+        ],
+        "visual_graph": {
+          "nodes": [
+            {"node_id": "in-battery", "kind": "Point", "label": "battery", "ref_id": "battery", "x": 50, "y": 40},
+            {
+              "node_id": "mqtt",
+              "kind": "Mqtt",
+              "label": "VelaMQ",
+              "ref_id": "lab/{edge_id}/spi",
+              "params": {"payloadLayout": "business", "includeTimestamp": false, "includeQuality": false},
+              "x": 620,
+              "y": 95
+            }
+          ],
+          "edges": [{"edge_id": "publish", "from": "in-battery", "from_port": "value", "to": "mqtt", "to_port": "payload"}]
+        },
+        "publish": {
+          "sink_id": "velamq-main",
+          "topic_template": "lab/{edge_id}/spi",
+          "qos": 1,
+          "payload": {"mode": "Object", "timestamp_field": "ts", "include_quality": false}
+        }
+      }
+    ],
+    "commandFlows": [],
+    "mqttUplinks": [
+      {
+        "sink_id": "velamq-main",
+        "broker": "mqtt://127.0.0.1:18992",
+        "client_id": "edge-dev",
+        "topic_template": "lab/{edge_id}/spi",
+        "qos": 1,
+        "batch_size": 100,
+        "flush_interval_ms": 1000
+      }
+    ]
+  },
+  "binding": {"edgeId": "edge-dev", "projectId": "protocol-lab", "productId": "lab-spi", "desiredVersion": "spi-v1"}
+}

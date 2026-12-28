@@ -9,7 +9,7 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
     "overview": {
       "id": "overview",
       "title": "VelaEdge 产品概览",
-      "summary": "在 Cloud 配置测点和采集规则，独立 Runtime 在设备旁读取、计算并向 VelaMQ 发布消息。下面用一个泵站看清楚三个界面各管什么。点击截图可查看原图。",
+      "summary": "工控机上一套标准 Cloud 可以管理完整 Runtime、Linux 轻量采集器 Lite 和 MCU 端 Micro。下面用一座泵站介绍完整 Runtime 的采集、计算和 MQTT 上报。点击截图可查看原图。",
       "sourcePath": "content/velaedge/zh/overview.md",
       "headings": [
         {
@@ -42,6 +42,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         {
           "type": "paragraph",
           "text": "先看左侧「边缘数据链路」。协议通道连接设备，EdgeLink 负责云边配置与状态同步，MQTT 会话连接消息服务。三个数字都正常时，还要看新消息是否真的到达了订阅端。"
+        },
+        {
+          "type": "paragraph",
+          "text": "为新项目选设备？先看[部署与选型](components.md)，再用两个寄存器演练[在线配置与回执](read-plans.md)，或查看[资源实测与验证范围](validation.md)。"
         },
         {
           "type": "paragraph",
@@ -129,7 +133,7 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         },
         {
           "type": "paragraph",
-          "text": "本手册对应 [VelaEdge v0.1.0 开发快照 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863)。截图取自本机演示环境，现场监控接入的是协议模拟器，故障演练使用内置模拟帧。资源占用和计数是截图时的读数，不是性能指标或现场设备验收结果。部署前请先了解 [Cloud、Runtime 和 VelaMQ 的连接方向](architecture.md)。"
+          "text": "本机快速入门和完整 Runtime 泵站实验使用 [VelaEdge v0.1.0 开发快照 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863)。部署选型、Lite 与 Micro 在线计划和资源实测对应后续的 2026-12-28 开发候选构建，旧快照不包含这些新增功能。截图取自本机演示环境，现场监控接入的是协议模拟器，故障演练使用内置模拟帧。资源占用和计数是截图时的读数，不是性能指标或现场设备验收结果。部署前请先了解 [Cloud、Runtime 和 VelaMQ 的连接方向](architecture.md)。"
         }
       ]
     },
@@ -156,6 +160,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         }
       ],
       "blocks": [
+        {
+          "type": "paragraph",
+          "text": "以下命令固定在完整 Runtime 泵站实验的旧快照。要在工控机部署标准管理端，或接入 Lite、Micro，请使用[部署与选型](components.md)所述的配套构建。"
+        },
         {
           "type": "heading",
           "id": "quickstart-section-1",
@@ -465,7 +473,7 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         {
           "id": "architecture-section-2",
           "level": 2,
-          "text": "数据与配置路径"
+          "text": "完整 Runtime 的数据与配置路径"
         },
         {
           "id": "architecture-section-3",
@@ -499,9 +507,19 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
               "TCP `127.0.0.1:18080`，不是网页"
             ],
             [
-              "Runtime",
+              "Full Runtime",
               "设备采集、规则计算、本地持久化、MQTT 上行",
               "只读诊断页 `127.0.0.1:19090`"
+            ],
+            [
+              "Lite",
+              "单段只读 Modbus、JSON 输出、可选本机 MQTT",
+              "托管版连接 EdgeLink；离线版使用本地文件"
+            ],
+            [
+              "Micro SDK",
+              "固件校验和执行只读计划，应用负责数据上行",
+              "板端直连 EdgeLink，或从独立串口接入网关"
             ],
             [
               "现场设备",
@@ -511,10 +529,14 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           ]
         },
         {
+          "type": "paragraph",
+          "text": "Lite 和 Micro 使用[只读计划](read-plans.md)，不接收完整 Runtime 的产品包。两者与完整 Runtime 可以由同一套[标准 Cloud](components.md)管理。"
+        },
+        {
           "type": "heading",
           "id": "architecture-section-2",
           "level": 2,
-          "text": "数据与配置路径"
+          "text": "完整 Runtime 的数据与配置路径"
         },
         {
           "type": "paragraph",
@@ -538,6 +560,559 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         {
           "type": "paragraph",
           "text": "AI 辅助用于分析、配置草稿和命令候选。设备写入仍须经过权限、策略和审计检查，不能替代设备与 PLC 的保护逻辑。本文示例只需要读点位。"
+        }
+      ]
+    },
+    "components": {
+      "id": "components",
+      "title": "部署与选型",
+      "summary": "工控机只负责管理时，安装一套标准版 Cloud 即可。采集端按设备能力选择 Full Runtime、Lite 或 Micro，三者可以在同一项目中共存。",
+      "sourcePath": "content/velaedge/zh/components.md",
+      "headings": [
+        {
+          "id": "components-section-1",
+          "level": 2,
+          "text": "先看采集任务"
+        },
+        {
+          "id": "components-section-2",
+          "level": 2,
+          "text": "工控机：只装 Cloud"
+        },
+        {
+          "id": "components-section-3",
+          "level": 2,
+          "text": "Linux 网关：Full 还是 Lite"
+        },
+        {
+          "id": "components-section-4",
+          "level": 2,
+          "text": "MCU：直连或串口桥"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "components-section-1",
+          "level": 2,
+          "text": "先看采集任务"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "部署位置",
+            "选择",
+            "适合的工作"
+          ],
+          "rows": [
+            [
+              "厂内工控机或服务器",
+              "Cloud",
+              "管理项目、设备、版本和运行状态。可在局域网部署，不要求公有云。"
+            ],
+            [
+              "需要多协议或本地规则的 Linux 网关",
+              "Full Runtime",
+              "绑定产品版本，运行采集编排、计算和告警，断线时暂存消息并重试。"
+            ],
+            [
+              "只读一个连续 Modbus 区间的 Linux 设备",
+              "Lite",
+              "解码寄存器并输出 JSON。需要在线调整点位和周期时选托管版。"
+            ],
+            [
+              "无 Linux 的 MCU、裸机或 RTOS",
+              "Micro SDK",
+              "将采集与计划校验库编入固件，板端提供外设驱动、计时、存储和数据上行。"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "例如，一台工控机可以同时管理负责泵站规则的 Full 网关、轮询电表的 Lite 网关和带温度探头的 Micro 板卡。只有工控机也要直接采集时，才在同机增加采集程序。VelaMQ 作为独立的 MQTT Broker 部署。"
+        },
+        {
+          "type": "paragraph",
+          "text": "本页介绍 2026-12-28 的 v0.1.0 开发候选构建。四个交付包彼此独立，尚未签名；以下命令以已通过可信渠道核对过摘要的对应包为起点。本站提供配置示例，不提供这些候选二进制文件。"
+        },
+        {
+          "type": "heading",
+          "id": "components-section-2",
+          "level": 2,
+          "text": "工控机：只装 Cloud"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Linux x86-64 选 `bin/linux-amd64`，ARM64 选 `bin/linux-arm64`。把 `cloud-api` 安装到 `/opt/edgeops/bin/`，把控制台目录放到 `/opt/edgeops/console/`。不需要 Node.js 或 MCU 工具链。",
+            "参考 `deploy/env/cloud.env.example`，选择 `EDGEOPS_CLOUD_PROFILE=standard` 和 `EDGEOPS_BOOTSTRAP_MODE=empty`。为服务账户设置持久化目录、数据库、认证和 EdgeLink 证书。仅在首次部署空环境时使用空项目引导。",
+            "在服务环境中运行 `/opt/edgeops/bin/cloud-api --check-config`。配置通过后启动服务，再检查 `/health/ready` 和控制台登录。预检不会打开数据库或验证现场连通性。"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "管理入口示例为 HTTP 8080，跨网访问应使用受保护的 HTTPS 入口。由边端主动连接工控机上的 EdgeLink 服务，示例端口 18080，使用双向 TLS。不要把管理端口当成 MQTT 端口。详见[连接方向](architecture.md)。"
+        },
+        {
+          "type": "heading",
+          "id": "components-section-3",
+          "level": 2,
+          "text": "Linux 网关：Full 还是 Lite"
+        },
+        {
+          "type": "paragraph",
+          "text": "需要多协议、跨点计算、可视化流程或持久化补发时，选择 AMD64 或 ARM64 版 `edge-runtime`。从[登记边端](enrollment.md)开始，按[泵站实验](lab.md)检查实际的订阅消息。若只需将一个区间的寄存器换算为 JSON，Lite 包内选一个程序即可。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Lite 程序",
+            "计划来源",
+            "输出或用途"
+          ],
+          "rows": [
+            [
+              "`edge-lite-managed`",
+              "Cloud 在线下发",
+              "本机保存最近有效计划，可选本机 MQTT；64 位版也可单独作为 Micro 串口桥。"
+            ],
+            [
+              "`edge-lite-tcp`",
+              "本地文件",
+              "只读 TCP，逐行输出 JSON。"
+            ],
+            [
+              "`edge-lite`",
+              "本地文件",
+              "TCP 或 RTU，不含 MQTT。"
+            ],
+            [
+              "`edge-lite-mqtt`",
+              "本地文件",
+              "可选本机回环 MQTT。"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "AMD64 和 ARM64 支持表中四种程序。ARMv7 硬浮点只有 managed、tcp、mqtt 三种，采集仅支持 TCP，不支持 RTU 或串口桥。"
+        },
+        {
+          "type": "paragraph",
+          "text": "下载 [Lite 本机配置](./velaedge/examples/lite-meter.conf)，放到 Lite 包的解压目录。在 ARM64 Linux 上执行以下检查。示例指向回环地址 `127.0.0.1:15020`，检查配置本身不会发起采集。"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "code": "./bin/linux-arm64/edge-lite-managed --version\n./bin/linux-arm64/edge-lite-managed --check-config ./lite-meter.conf"
+        },
+        {
+          "type": "paragraph",
+          "text": "需要在线配置时，在「边端管理」新增边端，选择 Lite 和所属项目。为每台设备使用独立的 Edge ID，按安全流程保存一次性展示的接入令牌。Lite 和 Micro 无需绑定完整 Runtime 的产品版本。"
+        },
+        {
+          "type": "image",
+          "alt": "Lite 接入 · 核对 Edge ID、缓存路径、离线预检和启动采集命令",
+          "src": "velaedge/ve-lite-zh.png"
+        },
+        {
+          "type": "heading",
+          "id": "components-section-4",
+          "level": 2,
+          "text": "MCU：直连或串口桥"
+        },
+        {
+          "type": "paragraph",
+          "text": "Micro 是无外部 Cargo 依赖、不需要堆分配的 Rust `no_std` 库。它不是 Linux 程序，也不是开箱可刷的固件。可先在装有 Rust 的开发机上进入 Micro SDK 目录，离线验证示例。"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "code": "cargo test --locked --offline\ncargo run --locked --offline --example meter"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "**板端可做双向 TLS**：固件通过 `control::request` 生成控制请求，板端负责网络、证书和密钥保护。使用 Micro 自己的身份直连 Cloud，无需 Lite。",
+            "**板端没有网络栈**：在受信任的 64 位 Linux 网关上运行 `edge-lite-managed --micro-bridge /dev/ttyUSB0`。使用独立的 115200 8N1 控制串口，不要复用传感器总线。两端配置同一个 Micro Edge ID，令牌仅保存在网关，不再登记一个 Lite 身份。"
+          ]
+        },
+        {
+          "type": "image",
+          "alt": "Micro 接入 · 上方是板端直连方式，下方展开了 Linux 串口桥的控制参数",
+          "src": "velaedge/ve-micro-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "串口 CRC 只用于检错，不提供身份认证。串口桥同步计划与状态，不会代传业务 JSON。板端应用仍需实现数据上行。接入后按[在线配置与回执](read-plans.md)发布第一版计划，选型前可对照[资源实测与验证范围](validation.md)。"
+        }
+      ]
+    },
+    "read-plans": {
+      "id": "read-plans",
+      "title": "Lite 与 Micro 在线配置",
+      "summary": "用一个电表示例，从两个原始寄存器得到带单位的 JSON，并在 Cloud 核对设备是否真的切换了计划。示例适用于托管 Lite 和已集成控制接口的 Micro。",
+      "sourcePath": "content/velaedge/zh/read-plans.md",
+      "headings": [
+        {
+          "id": "read-plans-section-1",
+          "level": 2,
+          "text": "1. 先让设备上报能力"
+        },
+        {
+          "id": "read-plans-section-2",
+          "level": 2,
+          "text": "2. 把两个寄存器变成可读字段"
+        },
+        {
+          "id": "read-plans-section-3",
+          "level": 2,
+          "text": "3. 对照预检结果发布"
+        },
+        {
+          "id": "read-plans-section-4",
+          "level": 2,
+          "text": "4. 版本不一致怎么办"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "read-plans-section-1",
+          "level": 2,
+          "text": "1. 先让设备上报能力"
+        },
+        {
+          "type": "paragraph",
+          "text": "本页使用 2026-12-28 开发候选构建。请先备份数据库，配套升级 Cloud 和控制台，再登记新类型的边端。已有完整 Runtime 无需迁移。"
+        },
+        {
+          "type": "paragraph",
+          "text": "在[部署与选型](components.md)中完成登记后，打开「边端管理 → 采集计划」。设备首次同步前，Cloud 还不知道可读范围和报文容量。不要把离线版 Lite、完整 Runtime 的产品包或固件升级包发到这里。"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Lite**：以 [lite-meter.conf](./velaedge/examples/lite-meter.conf) 为起点，按授权的设备、站号、寄存器区间、周期和超时设置 `/etc/edgeops/collector/meter.plan`。示例只读本机模拟从站。参考 `deploy/env/managed.env.example`，由服务管理器加载每个实例独立的环境文件，权限设为 `0600`。"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "`EDGEOPS_EDGE_ID`、`EDGEOPS_EDGE_TOKEN`：使用本设备身份，不要使用管理员令牌或 MQTT 密码。",
+            "`EDGEOPS_GATEWAY_ADDR`：填数值 IP 和 EdgeLink 端口，例如工控机的内网 IP 加 `:18080`。",
+            "`EDGEOPS_TLS_CA`、`EDGEOPS_TLS_CERT`、`EDGEOPS_TLS_KEY`、`EDGEOPS_TLS_SERVER_NAME`：配置 CA、客户端证书、私钥路径和服务端证书对应的名称。明文仅限回环实验。",
+            "`EDGEOPS_STATE_PATH`：独占的持久化文件绝对路径，父目录须已创建、可写且受保护。"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "先在同一服务环境中运行本地预检。第二条命令会启动采集，仅在已获授权的测试设备上运行。默认每 3 秒同步一次计划，与每秒读一次寄存器是两个独立周期。"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "code": "/opt/edgeops/bin/edge-lite-managed --check-managed /etc/edgeops/collector/meter.plan\n/opt/edgeops/bin/edge-lite-managed --managed /etc/edgeops/collector/meter.plan"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Micro**：固件直连或经独立串口桥同步。由固件申报寄存器范围、最短周期、字段槽和报文上限。新计划先在备用缓冲区校验，完成试读、编码和持久化校验后再切换、回报版本。掉电恢复由板端实现。"
+        },
+        {
+          "type": "heading",
+          "id": "read-plans-section-2",
+          "level": 2,
+          "text": "2. 把两个寄存器变成可读字段"
+        },
+        {
+          "type": "paragraph",
+          "text": "本例读取保持寄存器，功能码 03，起始偏移 `0` 对应常见的 `40001`，连续读取 2 个寄存器，每 1000 ms 一次。下载[只读计划 JSON](./velaedge/examples/meter-read-plan.json)对照填写。文件只含 `plan` 的值，不含设备身份、凭据或完整 API 请求体。"
+        },
+        {
+          "type": "paragraph",
+          "text": "SDK 的模拟 Modbus RTU 响应帧是 `01 03 04 09 0B FF 8C C8 38`，其中 `09 0B` 和 `FF 8C` 是两个寄存器的值。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "JSON 键",
+            "相对索引与编码",
+            "原始值与换算"
+          ],
+          "rows": [
+            [
+              "`voltage_V`",
+              "`0`，无符号 `u16`",
+              "`0x090B` → 2315 → 231.5 V"
+            ],
+            [
+              "`temp_C`",
+              "`1`，有符号 `i16`",
+              "`0xFF8C` → −116 → −11.6 °C"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "两项均设乘数 1、加数 0、小数位 1。换算公式为 `(原值 × factor + offset) / 10^decimals`。下面是 SDK 电表示例的输出，不是截图设备的现场读数。"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "code": "{\"device\":\"meter-1\",\"seq\":0,\"values\":{\"voltage_V\":231.5,\"temp_C\":-11.6}}"
+        },
+        {
+          "type": "paragraph",
+          "text": "只允许功能码 03 或 04，连续 1–125 个寄存器。周期不能低于设备上报的下限，也不能超过 3600000 ms。键名不可重复，索引相对于本次读取区间，编码支持 `u16`、`i16` 和 `bit0` 至 `bit15`。乘数和加数为整数，小数位 0–6。也可从同项目的兼容点位集导入，检查被排除的点位和最终区间后再发布。"
+        },
+        {
+          "type": "heading",
+          "id": "read-plans-section-3",
+          "level": 2,
+          "text": "3. 对照预检结果发布"
+        },
+        {
+          "type": "paragraph",
+          "text": "下面是本机模拟 Micro 的一次变更。设备允许读取偏移 0–7，草稿只使用 0–1；编码后占 109 B，低于本设备的 512 B 预算。预检时设备仍运行 v3，v4 尚未生效。预检只检查计划，不会读现场寄存器。"
+        },
+        {
+          "type": "image",
+          "alt": "计划预检 · 两个字段、1000 ms 周期，拟发布 v4，报文占 109 / 512 B",
+          "src": "velaedge/ve-plan-preview-zh.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "确认发布后，看设备报告的版本。下图中期望版本和报告版本均为 v4，说明设备已确认。还要核对最新采集结果；如需 MQTT 交付，请在订阅端检查新消息。控制通道不传业务 JSON。"
+        },
+        {
+          "type": "image",
+          "alt": "设备回执 · 期望版本和设备版本均为 v4，可回滚到 v3 的内容",
+          "src": "velaedge/ve-confirmed-zh.png"
+        },
+        {
+          "type": "heading",
+          "id": "read-plans-section-4",
+          "level": 2,
+          "text": "4. 版本不一致怎么办"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "看到的状态",
+            "下一步"
+          ],
+          "rows": [
+            [
+              "已发布，仍待确认",
+              "看最近心跳。超过 30 秒显示离线。已登记设备重连后取最新期望版本，可能跳过中间版本。"
+            ],
+            [
+              "计划超限或版本冲突",
+              "重新读取设备能力和最新版本，再修改草稿。不可用在线计划修改主机、站号、凭据或写寄存器。"
+            ],
+            [
+              "试读、编码或存储失败",
+              "设备沿用旧计划。检查地址、超时、存储空间与权限，排除故障后发布新版本。"
+            ],
+            [
+              "需要恢复 v3 的内容",
+              "在 v4 已确认且 v3 可回滚时，选择回滚。系统以 v5 重新下发 v3 的内容，仍需等待 v5 回执。"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "在线计划不支持脚本、完整规则图或固件 OTA。需要复杂逻辑时使用[完整 Runtime 的采集编排](flows.md)。测试覆盖和实机验收事项见[验证范围](validation.md)。"
+        }
+      ]
+    },
+    "validation": {
+      "id": "validation",
+      "title": "资源实测与验证范围",
+      "summary": "2026-12-28，v0.1.0 开发候选构建。下面是本地软件测试的观测值，适合决定下一步测什么，不能用作硬件最低配置、容量承诺或实机验收结论。",
+      "sourcePath": "content/velaedge/zh/validation.md",
+      "headings": [
+        {
+          "id": "validation-section-1",
+          "level": 2,
+          "text": "四个包，三种不同的计量方式"
+        },
+        {
+          "id": "validation-section-2",
+          "level": 2,
+          "text": "Linux ARM64：同一设备上要测哪些负载"
+        },
+        {
+          "id": "validation-section-3",
+          "level": 2,
+          "text": "Micro：先看探针，再量整板"
+        },
+        {
+          "id": "validation-section-4",
+          "level": 2,
+          "text": "这次验证了什么"
+        },
+        {
+          "id": "validation-section-5",
+          "level": 2,
+          "text": "交付前仍需现场确认"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "validation-section-1",
+          "level": 2,
+          "text": "四个包，三种不同的计量方式"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "独立交付包",
+            "压缩后",
+            "选型时还要看什么"
+          ],
+          "rows": [
+            [
+              "`velaedge-cloud.tar.gz`",
+              "21.55 MiB",
+              "工控机只做管理时仅装此包；另留数据库、事件、备份和日志空间。"
+            ],
+            [
+              "`velaedge-runtime.tar.gz`",
+              "24.92 MiB",
+              "选对应架构的程序，按实际规则、协议、离线队列和重试量测算。"
+            ],
+            [
+              "`velaedge-lite.tar.gz`",
+              "3.85 MiB",
+              "包内有多种架构和功能组合，网关只部署所需程序。"
+            ],
+            [
+              "`velaedge-micro-sdk.tar.gz`",
+              "24.73 KiB",
+              "这是源码包大小。Flash 和 RAM 要看最终固件链接结果与运行时峰值。"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "压缩包表示传输体积。Linux 的 RSS 是进程驻留在物理内存中的部分，不含整机所需的全部资源。MCU 没有可比的进程 RSS，下面单列代码段和栈观测值。[下载本次实测摘要 JSON](./velaedge/examples/validation-2026-12-28.json)"
+        },
+        {
+          "type": "heading",
+          "id": "validation-section-2",
+          "level": 2,
+          "text": "Linux ARM64：同一设备上要测哪些负载"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "场景",
+            "本次观测",
+            "测试条件"
+          ],
+          "rows": [
+            [
+              "标准 Cloud，空库",
+              "启动 RSS 12.44 MiB",
+              "三轮启动的中位数。"
+            ],
+            [
+              "标准 Cloud，已有 3000 条边端记录",
+              "峰值 RSS 23.94 MiB，分页 P95 0.648 ms",
+              "4 个本地客户端，每轮共 320 次请求，每页 20 条。各指标取三轮中位数。"
+            ],
+            [
+              "Full Runtime，模拟规则",
+              "采样最高 RSS 61.33 MiB",
+              "10000 条模拟规则，周期 100 ms，约 3 秒内仅采样两次。不是空载启动值或长稳峰值。"
+            ],
+            [
+              "Lite，本机轮询",
+              "2 点 688 KiB；100 点 696 KiB",
+              "周期 100 ms，每组约 5 秒、读取 51 次。表中为各组峰值 RSS。"
+            ],
+            [
+              "托管 Lite，混合接入",
+              "峰值 RSS 1060 KiB",
+              "同一套标准 Cloud 同时管理 Full、Lite 与串口桥接的 Micro，EdgeLink 使用双向 TLS。"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Cloud 运行在 4 vCPU、384 MiB 限额的 Linux 容器内。3000 是预置记录数，不是同时在线的连接数。不同采集端的工作量不同，不能用上表推算替换后一定节省多少内存。跨架构模拟只验证功能，不用来估算目标板速度。"
+        },
+        {
+          "type": "heading",
+          "id": "validation-section-3",
+          "level": 2,
+          "text": "Micro：先看探针，再量整板"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "托管计划探针目标",
+            "代码段",
+            "观测栈用量"
+          ],
+          "rows": [
+            [
+              "Cortex-M0 · `thumbv6m-none-eabi`",
+              "7940 B",
+              "1064 B"
+            ],
+            [
+              "Cortex-M4F · `thumbv7em-none-eabihf`",
+              "7436 B",
+              "972 B"
+            ],
+            [
+              "RV32IMC · `riscv32imc-unknown-none-elf`",
+              "9952 B",
+              "960 B"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "每个托管探针运行 4 帧。栈观测值不是最坏情况上界。结果不含整套板级驱动、RTOS、TLS、网络栈、业务上行和持久化双槽。选板时还要测中断嵌套、通信缓冲区和掉电恢复。"
+        },
+        {
+          "type": "heading",
+          "id": "validation-section-4",
+          "level": 2,
+          "text": "这次验证了什么"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "标准 Cloud 在 ARM64 和 AMD64 环境分别验证了三类边端混合接入，以及不经过 Lite 的 Micro 直连。Micro 使用主机模拟端，串口桥使用虚拟串口。",
+            "本地 VelaMQ 对接覆盖 ARM64、AMD64 和 ARMv7 硬浮点，分别测试 Lite MQTT 与托管 Lite。每组核对 25 条 JSON，合计 150 条匹配、150 次 QoS 1 Broker 确认。该结果不代表跨公网、生产 TLS 或业务系统落库。",
+            "软件回归中 Rust 通过 784 项、忽略 8 项，控制台单元测试通过 301 项。浏览器首次创建环境超时，随后两轮均通过 2 项用例。"
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "validation-section-5",
+          "level": 2,
+          "text": "交付前仍需现场确认"
+        },
+        {
+          "type": "paragraph",
+          "text": "本次未连接物理采集设备。独立的宿主机磁盘占用检查超出阈值，未重跑全部发布检查，候选包也未签名。"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "用[只读计划](read-plans.md)逐项比对设备手册、仪表显示和订阅端的单位、符号与寄存器地址。",
+            "在目标网关上按真实点数和周期长时间运行，记录 CPU、峰值内存、漏采、队列增长和磁盘余量。验证断线恢复与历史消息补发是否符合所选采集端的能力。",
+            "在受控测试台验证拒绝越界计划、试读失败保留旧版、断电恢复与[版本回滚](read-plans.md)。MCU 还需记录栈余量和 Flash 写入寿命预算。"
+          ]
         }
       ]
     },
@@ -569,6 +1144,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         }
       ],
       "blocks": [
+        {
+          "type": "paragraph",
+          "text": "本章列出完整 Runtime 的协议能力。Lite 和 Micro 只支持单段只读 Modbus 计划，具体传输方式受架构和固件限制，详见[部署与选型](components.md)。"
+        },
         {
           "type": "heading",
           "id": "capabilities-section-1",
@@ -2828,6 +3407,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
       ],
       "blocks": [
         {
+          "type": "paragraph",
+          "text": "本页针对完整 Runtime。登记 Lite 或 Micro 时，只需选项目和对应类型，无需绑定产品版本。请看[接入方式](components.md)与[采集计划](read-plans.md)。"
+        },
+        {
           "type": "heading",
           "id": "enrollment-section-1",
           "level": 2,
@@ -3206,6 +3789,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         }
       ],
       "blocks": [
+        {
+          "type": "paragraph",
+          "text": "本机诊断页属于完整 Runtime。托管 Lite 和 Micro 的计划状态与版本回执请在 [Cloud 边端管理](read-plans.md)中查看。"
+        },
         {
           "type": "heading",
           "id": "runtime-section-1",
@@ -3618,7 +4205,7 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
     "overview": {
       "id": "overview",
       "title": "VelaEdge Overview",
-      "summary": "Configure points and rules in Cloud. A standalone Runtime reads devices, processes samples and publishes to VelaMQ. This pump station tour shows where to check each step. Select any screenshot to enlarge it.",
+      "summary": "One standard Cloud instance on an industrial PC can manage the full Runtime, Lite on Linux and Micro on MCUs. This pump station tour follows the full Runtime from acquisition and calculation to MQTT delivery. Select a screenshot to enlarge it.",
       "sourcePath": "content/velaedge/en/overview.md",
       "headings": [
         {
@@ -3651,6 +4238,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         {
           "type": "paragraph",
           "text": "Start with the Edge data pipeline. The protocol channel connects to the device, EdgeLink carries configuration and status, and the MQTT session connects to the broker. Even when all three are connected, check a subscriber for new messages."
+        },
+        {
+          "type": "paragraph",
+          "text": "Planning a deployment? [Choose a package](components.md), try [an online plan with two registers](read-plans.md), or review [resource measurements and validation](validation.md)."
         },
         {
           "type": "paragraph",
@@ -3738,7 +4329,7 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         },
         {
           "type": "paragraph",
-          "text": "This guide targets [VelaEdge v0.1.0 development snapshot 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863). The live views use a local protocol simulator; the fault lab uses built-in frames. Resource readings and counters describe the capture session, not a benchmark or field acceptance test. Review [how Cloud, Runtime and VelaMQ connect](architecture.md) before deployment."
+          "text": "The local quickstart and full Runtime pump lab use [VelaEdge v0.1.0 development snapshot 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863). Deployment, Lite and Micro read plans and resource measurements describe a later development build dated December 28, 2026. The earlier snapshot does not include the new features. The live views use a local protocol simulator; the fault lab uses built-in frames. Resource readings and counters describe the capture session, not a benchmark or field acceptance test. Review [how Cloud, Runtime and VelaMQ connect](architecture.md) before deployment."
         }
       ]
     },
@@ -3765,6 +4356,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         }
       ],
       "blocks": [
+        {
+          "type": "paragraph",
+          "text": "These commands pin the older full Runtime pump lab snapshot. For a standard plant PC installation or Lite and Micro enrollment, use matching builds as described in [deployment and package selection](components.md)."
+        },
         {
           "type": "heading",
           "id": "quickstart-section-1",
@@ -4074,7 +4669,7 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         {
           "id": "architecture-section-2",
           "level": 2,
-          "text": "Data and configuration paths"
+          "text": "Full Runtime data and configuration paths"
         },
         {
           "id": "architecture-section-3",
@@ -4108,9 +4703,19 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
               "TCP `127.0.0.1:18080`, not a web page"
             ],
             [
-              "Runtime",
+              "Full Runtime",
               "Acquisition, rules, local storage and MQTT publishing",
               "Read-only UI at `127.0.0.1:19090`"
+            ],
+            [
+              "Lite",
+              "Read one Modbus block, emit JSON, optionally publish to local MQTT",
+              "Managed binary connects to EdgeLink; offline binaries use a file"
+            ],
+            [
+              "Micro SDK",
+              "Firmware validates and runs plans; the application handles telemetry",
+              "Direct EdgeLink connection or a dedicated control UART to a gateway"
             ],
             [
               "Field device",
@@ -4120,10 +4725,14 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
           ]
         },
         {
+          "type": "paragraph",
+          "text": "Lite and Micro use [read-only plans](read-plans.md), not full Runtime product packages. All three can share [one standard Cloud instance](components.md)."
+        },
+        {
           "type": "heading",
           "id": "architecture-section-2",
           "level": 2,
-          "text": "Data and configuration paths"
+          "text": "Full Runtime data and configuration paths"
         },
         {
           "type": "paragraph",
@@ -4147,6 +4756,559 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         {
           "type": "paragraph",
           "text": "AI can assist with analysis, configuration drafts and command proposals. Writes still require authorization, policy checks and audit. These checks do not replace device and PLC safeguards. The examples here need only read access."
+        }
+      ]
+    },
+    "components": {
+      "id": "components",
+      "title": "Deployment and package selection",
+      "summary": "Install standard Cloud once on a management-only industrial PC. Choose the full Runtime, Lite or Micro for each collector. All three can share a project.",
+      "sourcePath": "content/velaedge/en/components.md",
+      "headings": [
+        {
+          "id": "components-section-1",
+          "level": 2,
+          "text": "Choose by workload"
+        },
+        {
+          "id": "components-section-2",
+          "level": 2,
+          "text": "Industrial PC: Cloud only"
+        },
+        {
+          "id": "components-section-3",
+          "level": 2,
+          "text": "Linux gateway: full Runtime or Lite"
+        },
+        {
+          "id": "components-section-4",
+          "level": 2,
+          "text": "MCU: direct connection or serial bridge"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "components-section-1",
+          "level": 2,
+          "text": "Choose by workload"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Where it runs",
+            "Package",
+            "What it does"
+          ],
+          "rows": [
+            [
+              "Plant PC or server",
+              "Cloud",
+              "Manage projects, devices, versions and status on the plant network. No public cloud required."
+            ],
+            [
+              "Linux gateway with multiple protocols or local rules",
+              "Full Runtime",
+              "Run a product version with flows, calculations, alarms, durable buffering and retries."
+            ],
+            [
+              "Linux device reading a single Modbus block",
+              "Lite",
+              "Convert registers to JSON. Choose the managed binary for online changes to fields and polling periods."
+            ],
+            [
+              "MCU without Linux, bare metal or RTOS",
+              "Micro SDK",
+              "Embed acquisition and plan validation in firmware. The application supplies drivers, timing, storage and uplink."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "One PC can manage a full gateway running pump logic, a Lite meter reader and a Micro temperature board. Add a collector to the PC only if it also reads devices directly. Deploy the MQTT broker, such as VelaMQ, separately."
+        },
+        {
+          "type": "paragraph",
+          "text": "This page describes the December 28, 2026 v0.1.0 development build. The four packages are separate and unsigned. The commands assume you have verified the relevant archive digest through a trusted channel. This site provides configuration examples, not candidate binaries."
+        },
+        {
+          "type": "heading",
+          "id": "components-section-2",
+          "level": 2,
+          "text": "Industrial PC: Cloud only"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Choose `bin/linux-amd64` for Linux x86-64 or `bin/linux-arm64` for ARM64. Install `cloud-api` in `/opt/edgeops/bin/` and the console in `/opt/edgeops/console/`. No Node.js or MCU toolchain is needed.",
+            "Start from `deploy/env/cloud.env.example` with `EDGEOPS_CLOUD_PROFILE=standard` and `EDGEOPS_BOOTSTRAP_MODE=empty`. Configure persistent storage, the database, authentication and EdgeLink certificates for the service account. Use empty bootstrap for a clean installation.",
+            "Run `/opt/edgeops/bin/cloud-api --check-config` with the service environment loaded. Start the service, check `/health/ready` and sign in. The preflight does not open the database or verify field connectivity."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The example management listener uses HTTP port 8080. Use a protected HTTPS endpoint across networks. Edges initiate a mutually authenticated TLS connection to EdgeLink on the PC, port 18080 in the example. Neither port is an MQTT listener. See [connection directions](architecture.md)."
+        },
+        {
+          "type": "heading",
+          "id": "components-section-3",
+          "level": 2,
+          "text": "Linux gateway: full Runtime or Lite"
+        },
+        {
+          "type": "paragraph",
+          "text": "Choose `edge-runtime` for AMD64 or ARM64 if you need multiple protocols, cross-point calculations, visual flows or durable retries. [Enroll an edge](enrollment.md), then verify messages at a subscriber in the [pump lab](lab.md). To convert a single register block to JSON, pick one Lite binary."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Lite binary",
+            "Plan source",
+            "Output or role"
+          ],
+          "rows": [
+            [
+              "`edge-lite-managed`",
+              "Cloud",
+              "Keeps the last valid plan locally, with optional local MQTT. A 64-bit build can also run as a dedicated Micro bridge."
+            ],
+            [
+              "`edge-lite-tcp`",
+              "Local file",
+              "TCP only, one JSON record per line."
+            ],
+            [
+              "`edge-lite`",
+              "Local file",
+              "TCP or RTU without MQTT."
+            ],
+            [
+              "`edge-lite-mqtt`",
+              "Local file",
+              "Optional MQTT over loopback."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "AMD64 and ARM64 support all four binaries. ARMv7 hard-float provides managed, tcp and mqtt only. It supports TCP acquisition, not RTU or serial bridging."
+        },
+        {
+          "type": "paragraph",
+          "text": "Download the [local Lite configuration](./velaedge/examples/lite-meter.conf) to the extracted Lite directory. On ARM64 Linux, run the checks below. The example targets loopback at `127.0.0.1:15020`. Checking the file does not start acquisition."
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "code": "./bin/linux-arm64/edge-lite-managed --version\n./bin/linux-arm64/edge-lite-managed --check-config ./lite-meter.conf"
+        },
+        {
+          "type": "paragraph",
+          "text": "For online configuration, add an edge in Cloud, choose Lite and select a project. Allocate a unique Edge ID per device. Store the enrollment token securely when it is displayed once. Lite and Micro do not need the full Runtime product binding."
+        },
+        {
+          "type": "image",
+          "alt": "Lite enrollment · Verify the Edge ID, cache path, offline preflight and collection commands",
+          "src": "velaedge/ve-lite-en.png"
+        },
+        {
+          "type": "heading",
+          "id": "components-section-4",
+          "level": 2,
+          "text": "MCU: direct connection or serial bridge"
+        },
+        {
+          "type": "paragraph",
+          "text": "Micro is a Rust `no_std` library with no heap allocation or external Cargo dependencies. It is neither a Linux executable nor ready-to-flash firmware. On a development host with Rust, run the offline example from the Micro SDK directory."
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "code": "cargo test --locked --offline\ncargo run --locked --offline --example meter"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "**Board with mutual TLS**: Build control requests with `control::request`. Firmware supplies networking and protects certificates and keys. Connect to Cloud using the Micro identity without installing Lite.",
+            "**Board without a network stack**: Run `edge-lite-managed --micro-bridge /dev/ttyUSB0` on a trusted 64-bit Linux gateway. Dedicate a 115200 8N1 UART to control, separate from the sensor bus. Use the same Micro Edge ID on both ends and keep the token on the gateway. Do not enroll a second Lite identity."
+          ]
+        },
+        {
+          "type": "image",
+          "alt": "Micro enrollment · Direct board connection above the expanded Linux serial bridge settings",
+          "src": "velaedge/ve-micro-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "Serial CRC detects errors; it does not authenticate a peer. The bridge carries plans and status, not telemetry JSON. Firmware still needs a data uplink. Continue with [read plans and acknowledgements](read-plans.md) or check [resource measurements and validation](validation.md) before sizing hardware."
+        }
+      ]
+    },
+    "read-plans": {
+      "id": "read-plans",
+      "title": "Lite and Micro read plans",
+      "summary": "Turn two meter registers into JSON with units, then check whether the device actually switched versions. This guide covers managed Lite and Micro firmware with the control interface integrated.",
+      "sourcePath": "content/velaedge/en/read-plans.md",
+      "headings": [
+        {
+          "id": "read-plans-section-1",
+          "level": 2,
+          "text": "1. Wait for the device to report its limits"
+        },
+        {
+          "id": "read-plans-section-2",
+          "level": 2,
+          "text": "2. Decode two registers"
+        },
+        {
+          "id": "read-plans-section-3",
+          "level": 2,
+          "text": "3. Preview, publish and verify"
+        },
+        {
+          "id": "read-plans-section-4",
+          "level": 2,
+          "text": "4. Resolve version differences"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "read-plans-section-1",
+          "level": 2,
+          "text": "1. Wait for the device to report its limits"
+        },
+        {
+          "type": "paragraph",
+          "text": "This guide uses the December 28, 2026 development build. Back up the database and upgrade Cloud and its console together before adding the new edge types. Existing full Runtime devices need no migration."
+        },
+        {
+          "type": "paragraph",
+          "text": "After [enrollment](components.md), open the edge’s collection plan in Cloud. Until the first sync, Cloud does not know the permitted address range or payload budget. This view does not take offline Lite binaries, full Runtime product packages or firmware updates."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Lite**: Start from [lite-meter.conf](./velaedge/examples/lite-meter.conf). Configure the authorized endpoint, unit, register range, period and timeout in `/etc/edgeops/collector/meter.plan`. The example targets a loopback simulator only. Follow `deploy/env/managed.env.example` and have the service manager load a separate environment file per instance with mode `0600`."
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "`EDGEOPS_EDGE_ID`, `EDGEOPS_EDGE_TOKEN`: Use this edge’s identity, not an administrator token or MQTT password.",
+            "`EDGEOPS_GATEWAY_ADDR`: A numeric IP and EdgeLink port, for example the plant PC’s private IP followed by `:18080`.",
+            "`EDGEOPS_TLS_CA`, `EDGEOPS_TLS_CERT`, `EDGEOPS_TLS_KEY`, `EDGEOPS_TLS_SERVER_NAME`: Specify paths to the CA, client certificate and private key, plus the name on the server certificate. Plaintext is for loopback tests only.",
+            "`EDGEOPS_STATE_PATH`: A dedicated absolute path to a persistent file. Create and protect its writable parent directory first."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Run the local preflight in the service environment. The second command starts acquisition. Run it only against an authorized test device. The default three-second sync interval is independent of the one-second polling period."
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "code": "/opt/edgeops/bin/edge-lite-managed --check-managed /etc/edgeops/collector/meter.plan\n/opt/edgeops/bin/edge-lite-managed --managed /etc/edgeops/collector/meter.plan"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Micro**: Connect directly or through a dedicated serial bridge. Firmware advertises the register range, minimum period, field slots and payload limit. Validate the plan in an inactive buffer. Switch and acknowledge only after a successful trial read, encoding and verified persistent write. Firmware must implement power-loss recovery."
+        },
+        {
+          "type": "heading",
+          "id": "read-plans-section-2",
+          "level": 2,
+          "text": "2. Decode two registers"
+        },
+        {
+          "type": "paragraph",
+          "text": "Use function 03 to read two holding registers every 1000 ms. Offset `0` corresponds to the conventional `40001`. Download the [read-only plan JSON](./velaedge/examples/meter-read-plan.json) as a field reference. This is the `plan` value only, without identity, credentials or an API request envelope."
+        },
+        {
+          "type": "paragraph",
+          "text": "The SDK simulates the Modbus RTU response `01 03 04 09 0B FF 8C C8 38`. The two register values are `09 0B` and `FF 8C`."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "JSON key",
+            "Relative index and encoding",
+            "Raw value and conversion"
+          ],
+          "rows": [
+            [
+              "`voltage_V`",
+              "`0`, unsigned `u16`",
+              "`0x090B` → 2315 → 231.5 V"
+            ],
+            [
+              "`temp_C`",
+              "`1`, signed `i16`",
+              "`0xFF8C` → −116 → −11.6 °C"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Set factor to 1, offset to 0 and decimals to 1 on both fields. The formula is `(raw × factor + offset) / 10^decimals`. This output is from the SDK meter example, not a field reading from the device in the screenshots."
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "code": "{\"device\":\"meter-1\",\"seq\":0,\"values\":{\"voltage_V\":231.5,\"temp_C\":-11.6}}"
+        },
+        {
+          "type": "paragraph",
+          "text": "Only functions 03 and 04 are allowed, with 1–125 contiguous registers. Stay between the device’s minimum period and 3600000 ms. Use unique keys, block-relative indices and `u16`, `i16` or `bit0` through `bit15`. Factor and offset are integers; decimals range from 0 to 6. You can also import compatible point sets from the same project. Review exclusions and the final span before publishing."
+        },
+        {
+          "type": "heading",
+          "id": "read-plans-section-3",
+          "level": 2,
+          "text": "3. Preview, publish and verify"
+        },
+        {
+          "type": "paragraph",
+          "text": "This local Micro simulation permits offsets 0–7. The draft reads 0–1 and uses 109 B of this device’s 512 B budget. During preview the device is still running v3. The proposed v4 is not active. Preview checks the plan without reading field registers."
+        },
+        {
+          "type": "image",
+          "alt": "Plan preview · Two fields at 1000 ms, proposed v4, payload 109 / 512 B",
+          "src": "velaedge/ve-plan-preview-en.png"
+        },
+        {
+          "type": "paragraph",
+          "text": "After publishing, compare the reported version with the desired version. Both show v4 below, confirming that the device acknowledged the change. Check the latest acquisition result as well. For MQTT delivery, inspect a fresh message at the subscriber. The control channel does not carry telemetry JSON."
+        },
+        {
+          "type": "image",
+          "alt": "Device acknowledgement · Both versions are v4, with the contents of v3 available for rollback",
+          "src": "velaedge/ve-confirmed-en.png"
+        },
+        {
+          "type": "heading",
+          "id": "read-plans-section-4",
+          "level": 2,
+          "text": "4. Resolve version differences"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Symptom",
+            "Next action"
+          ],
+          "rows": [
+            [
+              "Published, waiting for confirmation",
+              "Check the last heartbeat. After 30 seconds the device appears offline. A registered device fetches the latest desired plan on reconnect and may skip intermediate versions."
+            ],
+            [
+              "Limit exceeded or version conflict",
+              "Reload device limits and the current version. Plans cannot change the endpoint, unit or credentials, or write registers."
+            ],
+            [
+              "Trial read, encoding or persistence failed",
+              "The device retains the old plan. Check addresses, timeouts, storage and permissions, then publish a new version."
+            ],
+            [
+              "Restore the contents of v3",
+              "With v4 confirmed and v3 available for rollback, select rollback. Cloud republishes the contents of v3 as v5. Wait for the v5 acknowledgement."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Online plans do not carry scripts, full rule graphs or firmware updates. Use [full Runtime flows](flows.md) for complex logic. See the [validation scope](validation.md) for test coverage and field checks."
+        }
+      ]
+    },
+    "validation": {
+      "id": "validation",
+      "title": "Resource measurements and validation",
+      "summary": "These observations come from local software tests of the December 28, 2026 v0.1.0 development build. Use them to plan further testing, not as hardware minimums, capacity guarantees or physical acceptance results.",
+      "sourcePath": "content/velaedge/en/validation.md",
+      "headings": [
+        {
+          "id": "validation-section-1",
+          "level": 2,
+          "text": "Four packages, three different measurements"
+        },
+        {
+          "id": "validation-section-2",
+          "level": 2,
+          "text": "Linux ARM64 workloads"
+        },
+        {
+          "id": "validation-section-3",
+          "level": 2,
+          "text": "Micro: probe first, then measure the board"
+        },
+        {
+          "id": "validation-section-4",
+          "level": 2,
+          "text": "What was verified"
+        },
+        {
+          "id": "validation-section-5",
+          "level": 2,
+          "text": "Before field acceptance"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "validation-section-1",
+          "level": 2,
+          "text": "Four packages, three different measurements"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Independent archive",
+            "Compressed",
+            "What to size separately"
+          ],
+          "rows": [
+            [
+              "`velaedge-cloud.tar.gz`",
+              "21.55 MiB",
+              "Install only this package on a management-only PC. Allow space for the database, events, backups and logs."
+            ],
+            [
+              "`velaedge-runtime.tar.gz`",
+              "24.92 MiB",
+              "Select the target binary and measure actual rules, protocols, offline queues and retries."
+            ],
+            [
+              "`velaedge-lite.tar.gz`",
+              "3.85 MiB",
+              "Includes several architectures and feature sets. Deploy only the required binary."
+            ],
+            [
+              "`velaedge-micro-sdk.tar.gz`",
+              "24.73 KiB",
+              "Source archive. Size Flash and RAM from the final firmware link map and runtime measurements."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Compressed size measures transfer volume. Linux RSS counts resident process memory, not all system resources. MCUs lack a comparable process RSS; code size and observed stack usage are listed separately. [Download the measurement summary as JSON](./velaedge/examples/validation-2026-12-28.json)"
+        },
+        {
+          "type": "heading",
+          "id": "validation-section-2",
+          "level": 2,
+          "text": "Linux ARM64 workloads"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Scenario",
+            "Observation",
+            "Conditions"
+          ],
+          "rows": [
+            [
+              "Standard Cloud, empty database",
+              "Startup RSS 12.44 MiB",
+              "Median of three starts."
+            ],
+            [
+              "Standard Cloud, 3,000 stored edges",
+              "Peak RSS 23.94 MiB, pagination P95 0.648 ms",
+              "Four local clients, 320 requests per run, 20 rows per page. Median of three runs per metric."
+            ],
+            [
+              "Full Runtime, simulated rules",
+              "Highest sampled RSS 61.33 MiB",
+              "10,000 simulated rules at 100 ms. Only two memory samples in about three seconds. Neither idle startup nor a sustained peak."
+            ],
+            [
+              "Lite, local polling",
+              "688 KiB with 2 points; 696 KiB with 100",
+              "Peak RSS per run, 100 ms polling, 51 reads in about five seconds each."
+            ],
+            [
+              "Managed Lite, mixed fleet",
+              "Peak RSS 1060 KiB",
+              "One standard Cloud instance managing full Runtime, Lite and bridged Micro over mutually authenticated EdgeLink."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Cloud ran in a Linux container limited to 4 vCPUs and 384 MiB. The 3,000 edges were database records, not concurrent connections. The collector workloads differ, so comparing these rows cannot predict memory savings. Cross-architecture emulation checks functionality, not target board speed."
+        },
+        {
+          "type": "heading",
+          "id": "validation-section-3",
+          "level": 2,
+          "text": "Micro: probe first, then measure the board"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Managed probe target",
+            "Code section",
+            "Observed stack"
+          ],
+          "rows": [
+            [
+              "Cortex-M0 · `thumbv6m-none-eabi`",
+              "7940 B",
+              "1064 B"
+            ],
+            [
+              "Cortex-M4F · `thumbv7em-none-eabihf`",
+              "7436 B",
+              "972 B"
+            ],
+            [
+              "RV32IMC · `riscv32imc-unknown-none-elf`",
+              "9952 B",
+              "960 B"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Each managed probe processed four frames. Observed stack usage is not a worst-case bound. These figures exclude complete board drivers, RTOS, TLS, networking, application uplink and dual-slot storage. Test nested interrupts, communications buffers and power-loss recovery on the board."
+        },
+        {
+          "type": "heading",
+          "id": "validation-section-4",
+          "level": 2,
+          "text": "What was verified"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Standard Cloud handled a mixed fleet and a direct Micro connection without Lite in both ARM64 and AMD64 environments. Micro used a host simulator, and the bridge used a virtual serial port.",
+            "Local VelaMQ checks covered ARM64, AMD64 and ARMv7 hard-float, each with Lite MQTT and managed Lite. Six groups of 25 yielded 150 matched JSON messages and 150 QoS 1 broker acknowledgements. This does not establish WAN, production TLS or downstream database delivery.",
+            "Rust regression tests reported 784 passed and 8 ignored; 301 console unit tests passed. The first browser setup timed out. Two subsequent runs passed both browser cases."
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "validation-section-5",
+          "level": 2,
+          "text": "Before field acceptance"
+        },
+        {
+          "type": "paragraph",
+          "text": "No physical acquisition hardware was connected. A separate host disk utilization check exceeded its threshold, the full release checks were not rerun and the candidate archives are unsigned."
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Use a [read-only plan](read-plans.md) to verify units, signed values and addresses against the device manual, instrument display and subscriber output.",
+            "Run a soak test on the actual gateway with realistic point counts and polling periods. Track CPU, peak memory, missed cycles, backlog and free storage. Check reconnect and replay behavior against the selected collector’s capabilities.",
+            "On a controlled bench, verify rejection of out-of-range plans, retention after failed trial reads, power-loss recovery and [version rollback](read-plans.md). On MCUs, also record stack headroom and the Flash endurance budget."
+          ]
         }
       ]
     },
@@ -4178,6 +5340,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         }
       ],
       "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This matrix covers the full Runtime. Lite and Micro plans read one Modbus block. Transport support depends on architecture and firmware. See [deployment and package selection](components.md)."
+        },
         {
           "type": "heading",
           "id": "capabilities-section-1",
@@ -6437,6 +7603,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
       ],
       "blocks": [
         {
+          "type": "paragraph",
+          "text": "This page covers the full Runtime. For Lite and Micro, select the project and runtime type without binding a product version. See [enrollment options](components.md) and [read plans](read-plans.md)."
+        },
+        {
           "type": "heading",
           "id": "enrollment-section-1",
           "level": 2,
@@ -6815,6 +7985,10 @@ export const edgeDocuments: Record<'zh' | 'en', Record<string, VelaMQDocDocument
         }
       ],
       "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This local UI belongs to the full Runtime. Check managed Lite and Micro plan status and version acknowledgements in [Cloud](read-plans.md)."
+        },
         {
           "type": "heading",
           "id": "runtime-section-1",

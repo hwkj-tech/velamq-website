@@ -1,10 +1,12 @@
 # VelaEdge Overview
 
-Configure points and rules in Cloud. A standalone Runtime reads devices, processes samples and publishes to VelaMQ. This pump station tour shows where to check each step. Select any screenshot to enlarge it.
+One standard Cloud instance on an industrial PC can manage the full Runtime, Lite on Linux and Micro on MCUs. This pump station tour follows the full Runtime from acquisition and calculation to MQTT delivery. Select a screenshot to enlarge it.
 
 ![Cloud dashboard · One edge online, with protocol, EdgeLink and MQTT each showing 1 / 1](velaedge/ve-cloud-en.png)
 
 Start with the Edge data pipeline. The protocol channel connects to the device, EdgeLink carries configuration and status, and the MQTT session connects to the broker. Even when all three are connected, check a subscriber for new messages.
+
+Planning a deployment? [Choose a package](components.md), try [an online plan with two registers](read-plans.md), or review [resource measurements and validation](validation.md).
 
 For connection settings, point addresses and downloadable examples, choose your device in the [industrial protocol guides](capabilities.md). Without hardware, try the [simulated protocol](simulated.md) to check delivery.
 
@@ -35,4 +37,4 @@ Check the edge ID at the top left, then look for two points in the latest cycle.
 
 ## Version and environment
 
-This guide targets [VelaEdge v0.1.0 development snapshot 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863). The live views use a local protocol simulator; the fault lab uses built-in frames. Resource readings and counters describe the capture session, not a benchmark or field acceptance test. Review [how Cloud, Runtime and VelaMQ connect](architecture.md) before deployment.
+The local quickstart and full Runtime pump lab use [VelaEdge v0.1.0 development snapshot 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863). Deployment, Lite and Micro read plans and resource measurements describe a later development build dated December 28, 2026. The earlier snapshot does not include the new features. The live views use a local protocol simulator; the fault lab uses built-in frames. Resource readings and counters describe the capture session, not a benchmark or field acceptance test. Review [how Cloud, Runtime and VelaMQ connect](architecture.md) before deployment.

@@ -1,0 +1,7 @@
+{
+  "first": 0, "count": 2, "periodMs": 1000,
+  "fields": [
+    {"name":"voltage_V","index":0,"encoding":"u16","factor":1,"offset":0,"decimals":1},
+    {"name":"temp_C","index":1,"encoding":"i16","factor":1,"offset":0,"decimals":1}
+  ]
+}

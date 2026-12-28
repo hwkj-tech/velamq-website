@@ -2,6 +2,8 @@
 
 Start Cloud alone to explore fault scenarios and preview points. Start a separate Runtime to see field metrics or publish data to VelaMQ.
 
+These commands pin the older full Runtime pump lab snapshot. For a standard plant PC installation or Lite and Micro enrollment, use matching builds as described in [deployment and package selection](components.md).
+
 ## Get the matching build
 
 Install Git, stable Rust with Cargo, and the C++ toolchain, Clang and libclang needed to build RocksDB. In a fresh directory, check out the snapshot used in this guide. The compiled console is included, so there is no separate frontend server to start.

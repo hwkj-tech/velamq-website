@@ -2,6 +2,8 @@
 
 Register a test edge in Cloud and verify that Runtime has loaded all seven pump pressure points. By the end, you should be able to identify the project, the intended product version and the configuration actually running on the edge.
 
+This page covers the full Runtime. For Lite and Micro, select the project and runtime type without binding a product version. See [enrollment options](components.md) and [read plans](read-plans.md).
+
 ## Select a test project
 
 Start Cloud using the [local quickstart](quickstart.md). If you already saved `pump-pressure`, look up its project in Data points and use that project throughout. Otherwise:

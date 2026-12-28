@@ -2,6 +2,8 @@
 
 Use the console on the edge host to distinguish device read failures from Cloud connectivity issues and MQTT delivery problems.
 
+This local UI belongs to the full Runtime. Check managed Lite and Micro plan status and version acknowledgements in [Cloud](read-plans.md).
+
 ## Start the daemon
 
 **Trying this on one machine?** Use the start commands in the [simulator lab](lab.md) instead. The commands below assume a configured test environment. The initial demo device and broker addresses are not loopback addresses. Verify both destinations in Cloud before starting Runtime.

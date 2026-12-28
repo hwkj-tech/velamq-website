@@ -18,7 +18,7 @@ describe('VelaEdge development manual', () => {
     const ids = manual.groups.flatMap(group => group.entries.map(entry => entry.type === 'doc' && entry.id))
     expect(manual.versions[0]).toMatchObject({ id: 'v0.1.0', status: 'development' })
     expect(ids).toEqual(Object.keys(manual.documents))
-    expect(ids).toEqual(expect.arrayContaining(['overview', 'lab', 'architecture', 'capabilities', 'point-sets', 'flows', 'enrollment', 'runtime', 'monitoring', 'troubleshooting']))
+    expect(ids).toEqual(expect.arrayContaining(['overview', 'lab', 'architecture', 'components', 'read-plans', 'validation', 'capabilities', 'point-sets', 'flows', 'enrollment', 'runtime', 'monitoring', 'troubleshooting']))
     expect(manual.documents.overview.blocks[0]).toMatchObject({
       type: 'image', src: `velaedge/ve-cloud-${locale}.png`,
     })
@@ -35,15 +35,62 @@ describe('VelaEdge development manual', () => {
           expect(existsSync(join('public', block.src))).toBe(true)
         }
         if (block.type === 'code' && block.language === 'json') {
-          expect(JSON.parse(block.code)).toMatchObject(article.id === 'lab'
-            ? { config_id: 'pump_status', values: { pressure: 0, running: true } }
-            : { pressure_01: 7.65, pressure_07: 7.78 })
+          const example = JSON.parse(block.code)
+          if (article.id === 'lab') {
+            expect(example).toMatchObject({ config_id: 'pump_status', values: { pressure: 0, running: true } })
+          } else if (article.id === 'read-plans') {
+            expect(example).toEqual({ device: 'meter-1', seq: 0, values: { voltage_V: 231.5, temp_C: -11.6 } })
+          } else {
+            expect(example).toMatchObject({ pressure_01: 7.65, pressure_07: 7.78 })
+          }
         }
       }
     }
-    for (const scene of ['cloud', 'bind', 'flow', 'edges', 'status', 'monitor', 'runtime', 'protocol', 'mqtt']) {
+    for (const scene of ['cloud', 'bind', 'flow', 'edges', 'status', 'monitor', 'runtime', 'protocol', 'mqtt', 'lite', 'micro', 'plan-preview', 'confirmed']) {
       expect(screenshots.has(`velaedge/ve-${scene}-${locale}.png`)).toBe(true)
     }
+  })
+
+  it('pairs the local meter configuration with the downloadable read-only plan', () => {
+    const config = readFileSync('public/velaedge/examples/lite-meter.conf', 'utf8')
+    const plan = JSON.parse(readFileSync('public/velaedge/examples/meter-read-plan.json', 'utf8'))
+    expect(config).toContain('tcp=127.0.0.1:15020')
+    expect(config).toContain('bank=holding')
+    expect(plan).toEqual({
+      first: 0, count: 2, periodMs: 1000,
+      fields: [
+        { name: 'voltage_V', index: 0, encoding: 'u16', factor: 1, offset: 0, decimals: 1 },
+        { name: 'temp_C', index: 1, encoding: 'i16', factor: 1, offset: 0, decimals: 1 },
+      ],
+    })
+    expect(config).toContain(`first=${plan.first}\ncount=${plan.count}\nperiod_ms=${plan.periodMs}\n`)
+    expect(config.split('\n').filter(line => line.startsWith('field='))).toEqual(
+      plan.fields.map((field: Record<string, string | number>) =>
+        'field=' + [field.name, field.index, field.encoding, field.factor, field.offset, field.decimals].join(' ')),
+    )
+  })
+
+  it('opens the deployment guide, read plans and validation downloads in both languages', () => {
+    window.history.replaceState(null, '', '#product')
+    render(<App />)
+    fireEvent.click(screen.getByRole('tab', { name: 'VelaEdge' }))
+    fireEvent.click(screen.getByRole('link', { name: '部署与选型' }))
+    expect(window.location.hash).toBe('#docs/velaedge/v0.1.0/components')
+    expect(screen.getByRole('link', { name: 'Lite 本机配置' })).toHaveAttribute('download')
+    fireEvent.click(within(screen.getByRole('article')).getByRole('button', { name: '在线配置与回执' }))
+    expect(window.location.hash).toBe('#docs/velaedge/v0.1.0/read-plans')
+    expect(screen.getByRole('link', { name: '只读计划 JSON' })).toHaveAttribute('download')
+    fireEvent.click(screen.getByRole('button', { name: '语言: 中文' }))
+    fireEvent.click(screen.getByRole('option', { name: 'English' }))
+    expect(screen.getByRole('link', { name: 'read-only plan JSON' })).toHaveAttribute('href', './velaedge/examples/meter-read-plan.json')
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'validation' } })
+    expect(window.location.hash).toBe('#docs/velaedge/v0.1.0/validation')
+    const summary = screen.getByRole('link', { name: 'Download the measurement summary as JSON' })
+    expect(summary).toHaveAttribute('download')
+    const data = JSON.parse(readFileSync(join('public', summary.getAttribute('href')!), 'utf8'))
+    expect(data).toMatchObject({ physicalAcceptance: false, fullReleaseGatesRerun: false })
+    expect(data.localMqttChecks).toHaveLength(6)
+    for (const check of data.localMqttChecks) expect(check).toMatchObject({ matched: 25, brokerAcks: 25, qos: 1 })
   })
 
   it('keeps every protocol download aligned with both guides and its read-only flow', () => {

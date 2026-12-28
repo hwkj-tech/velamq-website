@@ -10,6 +10,7 @@ const industrialProtocols = [
 const labProtocols = ['modbus-ascii', 'i2c', 'spi', 'one-wire', 'can', 'simulated']
 const chapters = [
   'overview', 'quickstart', 'lab', 'architecture',
+  'components', 'read-plans', 'validation',
   'capabilities', 'protocol-lab', ...industrialProtocols, ...labProtocols,
   'point-sets', 'flows', 'enrollment', 'monitoring', 'runtime', 'troubleshooting',
 ]

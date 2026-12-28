@@ -1,10 +1,12 @@
 # VelaEdge 产品概览
 
-在 Cloud 配置测点和采集规则，独立 Runtime 在设备旁读取、计算并向 VelaMQ 发布消息。下面用一个泵站看清楚三个界面各管什么。点击截图可查看原图。
+工控机上一套标准 Cloud 可以管理完整 Runtime、Linux 轻量采集器 Lite 和 MCU 端 Micro。下面用一座泵站介绍完整 Runtime 的采集、计算和 MQTT 上报。点击截图可查看原图。
 
 ![Cloud 总览 · 1 台边端在线，协议通道、EdgeLink 和 MQTT 会话均为 1 / 1](velaedge/ve-cloud-zh.png)
 
 先看左侧「边缘数据链路」。协议通道连接设备，EdgeLink 负责云边配置与状态同步，MQTT 会话连接消息服务。三个数字都正常时，还要看新消息是否真的到达了订阅端。
+
+为新项目选设备？先看[部署与选型](components.md)，再用两个寄存器演练[在线配置与回执](read-plans.md)，或查看[资源实测与验证范围](validation.md)。
 
 手边已有设备时，打开[工业协议配置指南](capabilities.md)，按协议查找连接参数、点位地址和可下载的采集示例。没有设备也可以用[模拟协议](simulated.md)检查上报链路。
 
@@ -35,4 +37,4 @@
 
 ## 版本与环境
 
-本手册对应 [VelaEdge v0.1.0 开发快照 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863)。截图取自本机演示环境，现场监控接入的是协议模拟器，故障演练使用内置模拟帧。资源占用和计数是截图时的读数，不是性能指标或现场设备验收结果。部署前请先了解 [Cloud、Runtime 和 VelaMQ 的连接方向](architecture.md)。
+本机快速入门和完整 Runtime 泵站实验使用 [VelaEdge v0.1.0 开发快照 0421275](https://github.com/hwkj-tech/velaedge/tree/04212753ea9e8a53acaf8ec2a438418c1ad33863)。部署选型、Lite 与 Micro 在线计划和资源实测对应后续的 2026-12-28 开发候选构建，旧快照不包含这些新增功能。截图取自本机演示环境，现场监控接入的是协议模拟器，故障演练使用内置模拟帧。资源占用和计数是截图时的读数，不是性能指标或现场设备验收结果。部署前请先了解 [Cloud、Runtime 和 VelaMQ 的连接方向](architecture.md)。

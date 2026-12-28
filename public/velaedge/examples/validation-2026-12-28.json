@@ -1,0 +1,132 @@
+{
+  "measuredOn": "2026-12-28",
+  "build": "v0.1.0 development candidate",
+  "scope": "Selected software checks only. Not a release qualification, a device minimum, or a physical acceptance test.",
+  "physicalAcceptance": false,
+  "fullReleaseGatesRerun": false,
+  "compressedArchiveBytes": {
+    "velaedge-cloud.tar.gz": 22593428,
+    "velaedge-lite.tar.gz": 4037969,
+    "velaedge-micro-sdk.tar.gz": 25319,
+    "velaedge-runtime.tar.gz": 26133020
+  },
+  "linuxArm64": {
+    "cloud": {
+      "profile": "standard",
+      "clients": 4,
+      "pageSize": 20,
+      "statistic": "Median of three local runs per metric, stored edges (not concurrent connections)",
+      "runs": [
+        {
+          "edges": 0,
+          "requests": 320,
+          "startupRssKiB": 12740,
+          "peakRssKiB": 13092,
+          "p95Ms": 0.814
+        },
+        {
+          "edges": 3000,
+          "requests": 320,
+          "startupRssKiB": 24068,
+          "peakRssKiB": 24516,
+          "p95Ms": 0.648
+        }
+      ]
+    },
+    "fullRuntimeSimulation": {
+      "rules": 10000,
+      "periodMs": 100,
+      "elapsedSeconds": 2.956,
+      "rssSamples": 2,
+      "sampledPeakRssBytes": 64307200,
+      "failedCycles": 0,
+      "skippedSlots": 0
+    },
+    "liteLocalPolling": [
+      {
+        "points": 2,
+        "periodMs": 100,
+        "seconds": 5.005,
+        "initialRssKiB": 688,
+        "peakRssKiB": 688,
+        "reads": 51
+      },
+      {
+        "points": 100,
+        "periodMs": 100,
+        "seconds": 5.001,
+        "initialRssKiB": 696,
+        "peakRssKiB": 696,
+        "reads": 51
+      }
+    ],
+    "liteMixedFleet": {
+      "mutualTls": true,
+      "peakRssKiB": 1060
+    }
+  },
+  "microManagedProbes": [
+    {
+      "target": "thumbv6m-none-eabi",
+      "frames": 4,
+      "textBytes": 7940,
+      "observedStackBytes": 1064
+    },
+    {
+      "target": "thumbv7em-none-eabihf",
+      "frames": 4,
+      "textBytes": 7436,
+      "observedStackBytes": 972
+    },
+    {
+      "target": "riscv32imc-unknown-none-elf",
+      "frames": 4,
+      "textBytes": 9952,
+      "observedStackBytes": 960
+    }
+  ],
+  "localMqttChecks": [
+    {
+      "arch": "arm64",
+      "variant": "liteMqtt",
+      "matched": 25,
+      "brokerAcks": 25,
+      "qos": 1
+    },
+    {
+      "arch": "arm64",
+      "variant": "liteManagedMqtt",
+      "matched": 25,
+      "brokerAcks": 25,
+      "qos": 1
+    },
+    {
+      "arch": "amd64",
+      "variant": "liteMqtt",
+      "matched": 25,
+      "brokerAcks": 25,
+      "qos": 1
+    },
+    {
+      "arch": "amd64",
+      "variant": "liteManagedMqtt",
+      "matched": 25,
+      "brokerAcks": 25,
+      "qos": 1
+    },
+    {
+      "arch": "armv7hf",
+      "variant": "liteMqtt",
+      "matched": 25,
+      "brokerAcks": 25,
+      "qos": 1
+    },
+    {
+      "arch": "armv7hf",
+      "variant": "liteManagedMqtt",
+      "matched": 25,
+      "brokerAcks": 25,
+      "qos": 1
+    }
+  ]
+}

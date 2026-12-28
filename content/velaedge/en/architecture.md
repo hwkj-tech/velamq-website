@@ -8,10 +8,14 @@ Telemetry, configuration sync and local diagnostics use different connections. A
 | --- | --- | --- |
 | Cloud console and API | Projects, products, point sets, revisions, alerts and audit | Browser at `127.0.0.1:8080` |
 | Cloud EdgeLink listener | Runtime-initiated sessions, configuration and health reports | TCP `127.0.0.1:18080`, not a web page |
-| Runtime | Acquisition, rules, local storage and MQTT publishing | Read-only UI at `127.0.0.1:19090` |
+| Full Runtime | Acquisition, rules, local storage and MQTT publishing | Read-only UI at `127.0.0.1:19090` |
+| Lite | Read one Modbus block, emit JSON, optionally publish to local MQTT | Managed binary connects to EdgeLink; offline binaries use a file |
+| Micro SDK | Firmware validates and runs plans; the application handles telemetry | Direct EdgeLink connection or a dedicated control UART to a gateway |
 | Field device | Registers, objects, variables and device logic | Depends on protocol and device |
 
-## Data and configuration paths
+Lite and Micro use [read-only plans](read-plans.md), not full Runtime product packages. All three can share [one standard Cloud instance](components.md).
+
+## Full Runtime data and configuration paths
 
 Saving a complete, valid configuration creates an internal revision. An online Runtime validates the update before applying it. An offline Runtime syncs on reconnection. Check Active config for the applied revision rather than relying on the save notification.
 

@@ -35,6 +35,7 @@ export const createVelaEdgeDocsCatalog = (locale: Locale): VelaMQDocsCatalog => 
     ],
     groups: [
       group(isZh ? '快速了解' : 'Get started', ['overview', 'quickstart', 'lab', 'architecture']),
+      group(isZh ? '部署与在线配置' : 'Deployment and read plans', ['components', 'read-plans', 'validation']),
       group(isZh ? '工业协议配置' : 'Industrial protocol setup', ['capabilities', 'protocol-lab', ...industrialProtocols]),
       group(isZh ? '实验室协议' : 'Lab protocols', labProtocols),
       group(isZh ? '采集与上报' : 'Collection and delivery', ['point-sets', 'flows', 'enrollment']),

@@ -2,6 +2,8 @@
 
 Select a protocol to find connection settings, example points, expected readings and troubleshooting steps. VelaEdge Runtime reads the equipment and publishes MQTT messages to VelaMQ. To start without hardware, try a [simulated device](simulated.md).
 
+This matrix covers the full Runtime. Lite and Micro plans read one Modbus block. Transport support depends on architecture and firmware. See [deployment and package selection](components.md).
+
 ## Choose a field protocol
 
 | Protocol | Example port | First point | Access | Discovery |

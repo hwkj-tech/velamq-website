@@ -42,6 +42,8 @@ npm run build
 
 [VelaEdge v0.1.0 开发版手册](https://www.velamq.com/#docs/velaedge/v0.1.0/overview) 使用 `content/velaedge/zh/` 和 `content/velaedge/en/` 下同名的 Markdown 文件，截图放在 `public/velaedge/`。新增章节时同步更新 `scripts/build-velaedge-docs.mjs` 的文章列表和 `src/velaedgeDocs.ts` 的分组；运行 `npm run docs:generate` 后提交生成的 `src/velaedgeDocs.generated.ts`。更新开发快照时同步核对源码链接、启动参数和协议能力表。
 
+[部署与选型](https://www.velamq.com/#docs/velaedge/v0.1.0/components)、[在线计划](https://www.velamq.com/#docs/velaedge/v0.1.0/read-plans)和[资源验证](https://www.velamq.com/#docs/velaedge/v0.1.0/validation)按开发候选构建单独标明日期。更新时对照 VelaEdge 的 `docs/packages/`、`docs/managed-runtime.md`、`scripts/fixtures/lite-meter.conf` 和同批验证记录。`public/velaedge/examples/` 仅放无凭据的回环配置、计划值和脱敏测量摘要，不要上传候选安装包、原始现场日志或含令牌的截图。
+
 [工业协议配置指南](https://www.velamq.com/#docs/velaedge/v0.1.0/capabilities)按现场协议和实验室协议分组。协议页面的文件名、文档 ID 和 `public/velaedge/protocols/` 中的清单文件名共用同一标识。更新协议时同步修改生成脚本内的协议列表、中英文索引和教程，并核对示例中的点位集、采集编排与 MQTT 主题。按[示例导入步骤](content/velaedge/zh/protocol-lab.md)验证时仅使用临时 Cloud 库，导入会重新绑定演示边端。
 
 ## GitHub Pages 自动部署

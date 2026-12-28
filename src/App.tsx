@@ -255,7 +255,7 @@ const resolveStaticAsset = (src: string) => {
   return `${normalizedBase}${normalizedSrc}`
 }
 
-const downloadPaths = ['./velamq-bench/', './velamq-docs/performance/', './velaedge/protocols/']
+const downloadPaths = ['./velamq-bench/', './velamq-docs/performance/', './velaedge/protocols/', './velaedge/examples/']
 
 const renderInlineText = (
   text: string,
@@ -967,6 +967,7 @@ function App() {
                   ))}
                   {selectedProduct.id === 'velaedge' && (
                     <>
+                      {productDocLink(locale === 'zh' ? '部署与选型' : 'Deployment guide', 'components')}
                       {productDocLink(locale === 'zh' ? '工业协议配置指南' : 'Industrial protocol guides', 'capabilities')}
                       {productDocLink(locale === 'zh' ? '查看 VelaEdge 手册' : 'Open VelaEdge manual')}
                     </>
